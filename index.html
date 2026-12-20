@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HG Cierres</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#003399">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#003399;--aqua:#00BFD3;--ink:#0d1b3d;--mute:#5b6b8c;--bg:#f2f6fb;--card:#fff;--line:#dbe4f0;--rojo:#c62828}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px}
+.top img{height:38px;background:#fff;border-radius:8px;padding:3px 6px}
+.top h1{font:700 20px/1.1 Outfit,sans-serif;margin:0;flex:1}
+.top small{display:block;font:500 12px Inter;opacity:.8}
+.icon{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.kpi{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 4px;text-align:center}
+.kpi b{display:block;font:700 22px/1.1 Outfit}
+.kpi span{font-size:11px;opacity:.9}
+.kpi.on{background:var(--aqua);color:var(--azul)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:var(--hh,150px);z-index:4;scrollbar-width:none}
+nav button{flex:none;border:1px solid var(--line);background:#fff;color:var(--azul);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px}
+nav button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+nav button i{font-style:normal;opacity:.7;margin-left:4px}
+main{padding:12px 12px 110px;max-width:720px;margin:0 auto}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,30,80,.08);border-left:5px solid var(--aqua)}
+.card.vieja{border-left-color:#f5a623}
+.card h3{margin:0;font:600 17px/1.2 Outfit,sans-serif}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:11px;background:#e6f8fb;color:#006b78;border-radius:6px;padding:2px 6px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px}
+.btn{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--azul);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;gap:6px}
+.btn.pri{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.aq{background:var(--aqua);color:var(--azul);border-color:var(--aqua)}
+.btn.red{color:var(--rojo);border-color:#f3c7c7}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.more{width:100%;margin-top:6px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);height:56px;padding:0 20px;border-radius:28px;border:0;background:var(--aqua);color:var(--azul);font:700 16px Outfit;box-shadow:0 6px 18px rgba(0,51,153,.3);z-index:6}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,15,40,.5);display:none;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto;z-index:11;transform:translateY(105%);transition:transform .2s}
+.open .sheet-bg{display:block}.open .sheet{transform:none}
+.sheet h2{font:700 19px Outfit;margin:0 0 2px}
+.sheet .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;min-height:54px;color:var(--ink)}
+.opt b{display:block;font-weight:600}
+.opt small{color:var(--mute)}
+.opt .n{flex:none;width:32px;height:32px;border-radius:8px;background:#e8eefb;color:var(--azul);display:grid;place-items:center;font-weight:700}
+.opt.cur{border-color:var(--aqua);background:#effcfe}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;color:var(--azul);font-weight:600;min-height:52px}
+.slot small{display:block;color:var(--mute);font-weight:500}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.in{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+textarea.in{height:90px;padding:10px}
+.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none;max-width:90vw;text-align:center}
+.toast.err{background:var(--rojo)}
+.login{max-width:420px;margin:0 auto;padding:30px 20px}
+.login img{width:170px;display:block;margin:10px auto 20px}
+.login h2{font:700 24px Outfit;color:var(--azul);text-align:center;margin:0 0 8px}
+.login p{color:var(--mute);font-size:14px}
+.ev{display:flex;gap:12px;align-items:flex-start}
+.ev .hora{flex:none;background:var(--azul);color:#fff;border-radius:10px;padding:6px 8px;text-align:center;font:600 13px/1.2 Outfit;min-width:64px}
+.ev .hora b{display:block;font-size:18px}
+.st{font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;background:#e8eefb;color:var(--azul)}
+.st.showed{background:#dff7e9;color:#106b3a}.st.noshow,.st.cancelled{background:#fde4e4;color:var(--rojo)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #cfe;border-top-color:var(--azul);border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sh" class=""><div class="sheet-bg" id="shbg"></div><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const LOC='4vAyFx89RhKUMcDYFBqk';
+const PIPE='pyPVAHTITr9MR3b2ch51';
+const CAL='fpolbzgLkAm0YXSZW2o9';
+const LUIS='KfbsaNJw2zSkEJqANjfW';
+const TZ='America/Mazatlan';
+const API='https://services.leadconnectorhq.com';
+const S={nuevo:'1bb632c0-a60b-4cba-8866-c54775ae8af6',contactado:'2d85786c-aee1-4160-8b7a-6a84d6b15093',agendada:'8a101de4-b6d2-4f12-aff6-7a011aa91772',realizada:'819abfb4-edac-4417-9681-0d0879b1742b',apartado:'1e8c62e4-ccd9-4e2e-bb8c-eb03f4a17767',ganado:'fc7eb007-da89-4f02-8521-9f428fd97b06'};
+const TABS=[
+ {k:'nuevo',t:'Nuevos',st:S.nuevo},
+ {k:'contactado',t:'Contactados',st:S.contactado},
+ {k:'agenda',t:'Recorridos'},
+ {k:'agendada',t:'Visita agendada',st:S.agendada},
+ {k:'realizada',t:'Ya visitó',st:S.realizada},
+ {k:'apartado',t:'Apartó',st:S.apartado},
+ {k:'ganado',t:'Vendidos',st:S.ganado,status:'won'},
+ {k:'perdido',t:'Perdidos',status:'lost'}
+];
+const PRECIO={contado:34997,credito:59835,paquete:52497};
+const TIPO_TXT={contado:'Contado $34,997',credito:'Crédito $997 a la quincena (total $59,835)',paquete:'2 lotes $52,497'};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=null;try{token=localStorage.getItem('hg_tok')}catch(e){}
+const st={tab:'nuevo',q:'',items:[],page:1,total:0,counts:{},loading:false,events:[]};
+try{const t=localStorage.getItem('hg_tab');if(t&&TABS.some(x=>x.k===t))st.tab=t}catch(e){}
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',err?6000:2600)}
+
+async function api(path,{method='GET',body,ver='2021-07-28',query}={}){
+  const u=new URL(API+path);
+  if(query)for(const[k,v]of Object.entries(query))if(v!==undefined&&v!==null&&v!=='')u.searchParams.set(k,v);
+  const r=await fetch(u,{method,headers:{Authorization:'Bearer '+token,Version:ver,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}
+  if(!r.ok){const m=j&&(Array.isArray(j.message)?j.message.join(', '):j.message)||('Error '+r.status);const e=new Error(m);e.status=r.status;throw e}
+  return j||{};
+}
+
+const fmtFecha=(d,o)=>new Intl.DateTimeFormat('es-MX',{timeZone:TZ,...o}).format(new Date(d));
+function hace(d){const m=Math.round((Date.now()-new Date(d))/60000);if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<48)return'hace '+h+' h';return'hace '+Math.round(h/24)+' días'}
+function tel(p){return String(p||'').replace(/[^\d]/g,'')}
+function waLink(p){let n=tel(p);if(n.length===10)n='52'+n;if(n.startsWith('521')&&n.length===13)n='52'+n.slice(3);return'https://wa.me/'+n}
+
+/* ---------- LOGIN ---------- */
+function renderLogin(msg){
+  $('#app').innerHTML=`<div class="login"><img src="logo.png" alt="HG Inmobiliaria"><h2>HG Cierres</h2>
+  <p>App de Luis para mover clientes de Campestre Las Palomas. Todo lo que hagas aquí se guarda directo en GoHighLevel.</p>
+  <label for="tok">Llave de acceso (te la da Humberto)</label>
+  <input class="in" id="tok" type="password" autocomplete="off" placeholder="pit-...">
+  ${msg?`<p style="color:var(--rojo)">${esc(msg)}</p>`:''}
+  <div class="row"><button class="btn pri" id="entrar">Entrar</button></div>
+  <p style="font-size:12px">La llave se guarda solo en este teléfono. Si pierdes el teléfono, avisa a Humberto para que la cambie.</p></div>`;
+  $('#entrar').addEventListener('click',async()=>{
+    const v=$('#tok').value.trim();if(!v)return;token=v;$('#entrar').innerHTML='<span class="spin"></span>';
+    try{await api('/opportunities/pipelines',{query:{locationId:LOC}});try{localStorage.setItem('hg_tok',v)}catch(e){}start()}
+    catch(e){token=null;renderLogin(e.status===401||e.status===403?'Esa llave no sirve o no tiene permisos. Revisa con Humberto.':'No se pudo conectar: '+e.message)}
+  });
+}
+
+/* ---------- SHELL ---------- */
+function renderShell(){
+  $('#app').innerHTML=`<header id="hd"><div class="top"><img src="logo.png" alt="HG"><h1>Mis clientes<small>Campestre Las Palomas · Luis</small></h1>
+  <button class="icon" id="ref" aria-label="Actualizar">⟳</button><button class="icon" id="menu" aria-label="Menú">☰</button></div>
+  <div class="kpis" id="kpis"></div></header>
+  <nav id="tabs"></nav><main id="list"></main>
+  <button class="fab" id="nuevo">+ Cliente</button>`;
+  $('#ref').addEventListener('click',()=>{loadCounts();loadTab(true)});
+  $('#menu').addEventListener('click',menu);
+  $('#nuevo').addEventListener('click',nuevoCliente);
+  const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('#hd').offsetHeight+'px'));ro.observe($('#hd'));
+  renderTabs();
+}
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-k="${t.k}" class="${t.k===st.tab?'on':''}">${t.t}${st.counts[t.k]!=null?`<i>${st.counts[t.k]}</i>`:''}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.k;try{localStorage.setItem('hg_tab',st.tab)}catch(e){}renderTabs();loadTab(true)}));
+  const on=$('#tabs .on');on&&on.scrollIntoView({inline:'center',block:'nearest'});
+  const K=[['nuevo','Por atender',(st.counts.nuevo||0)+(st.counts.contactado||0)],['agendada','Agendadas',st.counts.agendada],['realizada','Visitaron',st.counts.realizada],['apartado','Apartados',st.counts.apartado],['ganado','Vendidos',st.counts.ganado]];
+  $('#kpis').innerHTML=K.map(([k,t,v])=>`<div class="kpi ${st.tab===k?'on':''}"><b>${v??'–'}</b><span>${t}</span></div>`).join('');
+}
+
+async function loadCounts(){
+  await Promise.all(TABS.filter(t=>t.k!=='agenda').map(async t=>{
+    try{const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,pipelineStageId:t.st,status:t.status||'open',limit:1}});st.counts[t.k]=r.meta?.total??0}catch(e){}
+  }));
+  renderTabs();
+}
+
+async function loadTab(reset){
+  const tab=TABS.find(t=>t.k===st.tab);
+  if(tab.k==='agenda')return loadAgenda();
+  if(reset){st.items=[];st.page=1}
+  const L=$('#list');
+  if(reset)L.innerHTML=searchBox()+'<div class="empty"><span class="spin"></span></div>';
+  bindSearch();
+  try{
+    const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,pipelineStageId:tab.st,status:tab.status||'open',limit:50,page:st.page,q:st.q||undefined,order:'added_desc'}});
+    st.items=st.items.concat(r.opportunities||[]);st.total=r.meta?.total??st.items.length;
+    if(!st.q){st.counts[tab.k]=st.total;renderTabs()}
+    renderList();
+  }catch(e){L.innerHTML=searchBox()+`<div class="empty">No se pudo cargar: ${esc(e.message)}</div>`;bindSearch();if(e.status===401)salir('La llave ya no sirve. Pide una nueva a Humberto.')}
+}
+function searchBox(){return`<div class="search"><input id="q" type="search" placeholder="Buscar nombre o teléfono" value="${esc(st.q)}" enterkeyhint="search"></div>`}
+function bindSearch(){const q=$('#q');if(!q||q.dataset.b)return;q.dataset.b=1;let h;q.addEventListener('input',()=>{clearTimeout(h);h=setTimeout(()=>{st.q=q.value.trim();loadTab(true).then(()=>{const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)})},450)})}
+
+function renderList(){
+  const L=$('#list');
+  const cards=st.items.map((o,i)=>{
+    const c=o.contact||{};const nom=c.name||o.name||'Sin nombre';const ph=c.phone||'';
+    const dias=(Date.now()-new Date(o.lastStageChangeAt||o.updatedAt))/864e5;
+    const tags=(c.tags||[]).filter(t=>/apartado|contado|credito|paquete|no-vino|referido|paisano|venta/i.test(t));
+    return`<div class="card ${dias>3&&st.tab!=='ganado'?'vieja':''}"><h3>${esc(nom)}</h3>
+    <div class="meta">${esc(ph)} · en esta etapa ${esc(hace(o.lastStageChangeAt||o.updatedAt))}${o.source?' · '+esc(o.source):''}</div>
+    ${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="acts">${ph?`<a class="btn" href="${esc(waLink(ph))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(tel(ph))}">Llamar</a>`:'<span></span><span></span>'}
+    <button class="btn pri" data-i="${i}">Mover ▸</button></div></div>`}).join('');
+  L.innerHTML=searchBox()+(cards||`<div class="empty">${st.q?'Sin resultados.':'Nada en esta etapa.'}</div>`)+(st.items.length<st.total?`<button class="btn more" id="mas">Ver más (${st.total-st.items.length})</button>`:'');
+  bindSearch();
+  L.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>acciones(st.items[+b.dataset.i])));
+  const m=$('#mas');m&&m.addEventListener('click',()=>{st.page++;m.innerHTML='<span class="spin"></span>';loadTab(false)});
+}
+
+/* ---------- AGENDA ---------- */
+async function loadAgenda(){
+  const L=$('#list');L.innerHTML='<div class="empty"><span class="spin"></span></div>';
+  const ini=new Date();ini.setHours(0,0,0,0);ini.setDate(ini.getDate()-2);const fin=Date.now()+21*864e5;
+  try{
+    const r=await api('/calendars/events',{ver:'2021-04-15',query:{locationId:LOC,calendarId:CAL,startTime:ini.getTime(),endTime:fin}});
+    const ev=(r.events||[]).filter(e=>!e.deleted).sort((a,b)=>new Date(a.startTime)-new Date(b.startTime));
+    st.events=ev;st.counts.agenda=ev.filter(e=>new Date(e.startTime)>=Date.now()-864e5&&!/cancel/.test(e.appointmentStatus)).length;renderTabs();
+    if(!ev.length){L.innerHTML='<div class="empty">No hay recorridos agendados en las próximas 3 semanas.<br>Agenda desde la ficha del cliente con “Mover ▸ Agendar recorrido”.</div>';return}
+    let dia='';L.innerHTML=ev.map((e,i)=>{
+      const d=fmtFecha(e.startTime,{weekday:'long',day:'numeric',month:'long'});const dd=d.charAt(0).toUpperCase()+d.slice(1);const head=d!==dia?`<h3 style="font:600 15px Outfit;color:var(--azul);margin:14px 2px 8px">${esc(dd)}</h3>`:'';dia=d;
+      const s=e.appointmentStatus||'confirmed';const sTxt={confirmed:'Confirmada',new:'Nueva',showed:'Vino',noshow:'No vino',cancelled:'Cancelada'}[s]||s;
+      return head+`<div class="card"><div class="ev"><div class="hora"><b>${esc(fmtFecha(e.startTime,{hour:'2-digit',minute:'2-digit',hour12:false}))}</b>hrs</div>
+      <div style="flex:1"><h3>${esc((e.title||'Recorrido').replace(/^Recorrido( Las Palomas)? ?[-–·]? ?/i,'')||'Cliente')}</h3><div class="meta"><span class="st ${esc(s)}">${esc(sTxt)}</span></div>
+      ${['showed','noshow','cancelled'].includes(s)?'':`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn aq" data-v="${i}">Sí vino</button><button class="btn red" data-n="${i}">No vino</button></div>`}</div></div></div>`}).join('');
+    L.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>marcarVisita(st.events[+b.dataset.v],true)));
+    L.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>marcarVisita(st.events[+b.dataset.n],false)));
+  }catch(e){L.innerHTML=`<div class="empty">No se pudo cargar la agenda: ${esc(e.message)}</div>`}
+}
+async function oppDeContacto(cid){const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,contactId:cid,status:'all',limit:5}});return(r.opportunities||[])[0]}
+async function marcarVisita(e,vino){
+  try{
+    await api('/calendars/events/appointments/'+e.id,{method:'PUT',ver:'2021-04-15',body:{appointmentStatus:vino?'showed':'noshow'}});
+    const o=e.contactId&&await oppDeContacto(e.contactId);
+    if(o){await mover(o,vino?S.realizada:S.contactado,'open');}
+    if(e.contactId){if(!vino)await addTags(e.contactId,['no-vino']);await nota(e.contactId,vino?'Vino al recorrido del '+fmtFecha(e.startTime,{dateStyle:'medium',timeStyle:'short'}):'NO vino al recorrido del '+fmtFecha(e.startTime,{dateStyle:'medium',timeStyle:'short'})+'. Reagendar.')}
+    toast(vino?'Listo: visita realizada':'Marcado: no vino. Pásalo a reagendar');loadCounts();loadAgenda();
+  }catch(er){toast('No se guardó: '+er.message,true)}
+}
+
+/* ---------- ACCIONES ---------- */
+function sheet(html){$('#sheet').innerHTML=html;$('#sh').className='open'}
+function cerrar(){$('#sh').className=''}
+$('#shbg').addEventListener('click',cerrar);
+
+const mover=(o,stage,status,extra={})=>api('/opportunities/'+o.id,{method:'PUT',body:{pipelineId:PIPE,pipelineStageId:stage,status,...extra}});
+const addTags=(cid,tags)=>api('/contacts/'+cid+'/tags',{method:'POST',body:{tags}});
+const nota=(cid,body)=>api('/contacts/'+cid+'/notes',{method:'POST',body:{body:'[App Luis] '+body,userId:LUIS}}).catch(()=>api('/contacts/'+cid+'/notes',{method:'POST',body:{body:'[App Luis] '+body}}));
+
+function acciones(o){
+  const c=o.contact||{};const nom=c.name||o.name;
+  const A=[
+    ['contactado','1','Ya lo contacté','Platicamos por WhatsApp o llamada'],
+    ['agendar','2','Agendar recorrido','Mié, vie, sáb o dom desde Coppel Villa Unión'],
+    ['realizada','3','Ya vino a la visita','Visita realizada'],
+    ['apartado','4','Apartó ($5,000)','Contado, crédito o 2 lotes'],
+    ['ganado','5','Venta cerrada','Firmó contrato de promesa'],
+    ['nota','✎','Agregar nota','Lo que te dijo, cuándo regresa'],
+    ['perdido','✕','No le interesa','Se marca como perdido']
+  ];
+  const cur={[S.contactado]:'contactado',[S.agendada]:'agendar',[S.realizada]:'realizada',[S.apartado]:'apartado',[S.ganado]:'ganado'}[o.pipelineStageId];
+  sheet(`<h2>${esc(nom)}</h2><div class="sub">${esc(c.phone||'')} · ¿Qué pasó con este cliente?</div><div class="opts">${A.map(([k,n,t,s])=>`<button class="opt ${k===cur?'cur':''}" data-a="${k}"><span class="n">${n}</span><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>hacer(b.dataset.a,o)));
+}
+
+async function hacer(a,o){
+  const cid=o.contactId;
+  try{
+    if(a==='contactado'){await mover(o,S.contactado,'open');done('Movido a Contactado')}
+    else if(a==='agendar')return agendar(o);
+    else if(a==='realizada'){await mover(o,S.realizada,'open');await marcarCitaDe(cid,'showed');done('Visita realizada')}
+    else if(a==='apartado')return elegirTipo(o,'apartado');
+    else if(a==='ganado')return elegirTipo(o,'ganado');
+    else if(a==='nota')return pedirNota(o);
+    else if(a==='perdido')return perdido(o);
+  }catch(e){toast('No se guardó: '+e.message,true)}
+}
+function done(m){cerrar();toast('✓ '+m);loadCounts();loadTab(true)}
+async function marcarCitaDe(cid,status){
+  try{const r=await api('/contacts/'+cid+'/appointments',{ver:'2021-04-15'});const ev=(r.events||[]).filter(e=>e.calendarId===CAL&&!['showed','noshow','cancelled'].includes(e.appointmentStatus)).sort((a,b)=>new Date(b.startTime)-new Date(a.startTime));
+  if(ev[0])await api('/calendars/events/appointments/'+ev[0].id,{method:'PUT',ver:'2021-04-15',body:{appointmentStatus:status}})}catch(e){}
+}
+
+async function agendar(o){
+  const c=o.contact||{};
+  sheet(`<h2>Agendar recorrido</h2><div class="sub">${esc(c.name||o.name)} · Salida de Coppel Villa Unión</div><div id="sl"><div class="empty"><span class="spin"></span></div></div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  try{
+    const ini=Date.now(),fin=ini+20*864e5;
+    const r=await api('/calendars/'+CAL+'/free-slots',{ver:'2021-04-15',query:{startDate:ini,endDate:fin,timezone:TZ}});
+    const slots=Object.entries(r).filter(([k,v])=>/^\d{4}-/.test(k)&&v&&v.slots).flatMap(([k,v])=>v.slots);
+    if(!slots.length){$('#sl').innerHTML='<div class="empty">No hay horarios libres en el calendario.</div>';return}
+    $('#sl').innerHTML='<div class="slots">'+slots.slice(0,16).map((s,i)=>`<button class="slot" data-s="${i}">${esc(fmtFecha(s,{weekday:'short',day:'numeric',month:'short'}))}<small>${esc(fmtFecha(s,{hour:'numeric',minute:'2-digit'}))}</small></button>`).join('')+'</div>';
+    $('#sl').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',async()=>{
+      const s=slots[+b.dataset.s];b.innerHTML='<span class="spin"></span>';
+      try{
+        const end=new Date(new Date(s).getTime()+2*36e5).toISOString();
+        await api('/calendars/events/appointments',{method:'POST',ver:'2021-04-15',body:{calendarId:CAL,locationId:LOC,contactId:o.contactId,startTime:s,endTime:end,title:'Recorrido Las Palomas - '+(c.name||o.name||'Cliente'),appointmentStatus:'confirmed',address:'Coppel Villa Unión',ignoreDateRange:true}});
+        await mover(o,S.agendada,'open');
+        done('Recorrido agendado: '+fmtFecha(s,{weekday:'long',day:'numeric',hour:'numeric',minute:'2-digit'}));
+      }catch(e){toast('No se agendó: '+e.message,true);b.textContent='Reintentar'}
+    }));
+  }catch(e){$('#sl').innerHTML=`<div class="empty">No se pudieron leer horarios: ${esc(e.message)}</div>`}
+}
+
+function elegirTipo(o,paso){
+  sheet(`<h2>${paso==='apartado'?'Apartó con $5,000':'Venta cerrada'}</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · ¿Cómo compró?</div>
+  <div class="opts">${Object.keys(TIPO_TXT).map(k=>`<button class="opt" data-t="${k}"><span class="n">$</span><span><b>${TIPO_TXT[k]}</b></span></button>`).join('')}</div>
+  <label for="lote">Manzana y lote (opcional)</label><input class="in" id="lote" placeholder="Ej. Mz 4 Lote 12">
+  <div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',async()=>{
+    const t=b.dataset.t;const lote=$('#lote').value.trim();b.querySelector('.n').innerHTML='<span class="spin"></span>';
+    try{
+      if(paso==='apartado'){await mover(o,S.apartado,'open',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['apartado',t]);await nota(o.contactId,'APARTÓ $5,000 · '+TIPO_TXT[t]+(lote?' · '+lote:''));done('Apartado registrado')}
+      else{await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['venta-cerrada',t]);await nota(o.contactId,'VENTA CERRADA · '+TIPO_TXT[t]+(lote?' · '+lote:''));done('¡Venta registrada!')}
+    }catch(e){toast('No se guardó: '+e.message,true)}
+  }));
+}
+function pedirNota(o){
+  sheet(`<h2>Nota</h2><div class="sub">${esc((o.contact||{}).name||o.name)}</div><textarea class="in" id="nt" placeholder="Ej. Quiere ir el sábado con su esposa"></textarea><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#ok').addEventListener('click',async()=>{const v=$('#nt').value.trim();if(!v)return;try{await nota(o.contactId,v);cerrar();toast('✓ Nota guardada')}catch(e){toast('No se guardó: '+e.message,true)}});
+}
+function perdido(o){
+  const R=['No le alcanza','Está muy lejos','Ya compró en otro lado','No contesta','Solo preguntaba','Otro'];
+  sheet(`<h2>¿Por qué no le interesa?</h2><div class="sub">${esc((o.contact||{}).name||o.name)}</div><div class="opts">${R.map((r,i)=>`<button class="opt" data-r="${i}"><span class="n">✕</span><span><b>${r}</b></span></button>`).join('')}</div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',async()=>{try{await mover(o,o.pipelineStageId,'lost');await nota(o.contactId,'Perdido: '+R[+b.dataset.r]);done('Marcado como perdido')}catch(e){toast('No se guardó: '+e.message,true)}}));
+}
+
+function nuevoCliente(){
+  sheet(`<h2>Cliente nuevo</h2><div class="sub">Referido, visita directa o llamada</div>
+  <label for="nn">Nombre</label><input class="in" id="nn" autocomplete="off">
+  <label for="np">Teléfono (10 dígitos)</label><input class="in" id="np" inputmode="tel" autocomplete="off">
+  <label for="ns">¿De dónde viene?</label><select class="in" id="ns"><option>Referido</option><option>Llegó a la oficina</option><option>Llamada</option><option>Facebook</option><option>Paisano EE.UU.</option><option>Otro</option></select>
+  <div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#ok').addEventListener('click',async()=>{
+    const n=$('#nn').value.trim();let p=tel($('#np').value);const s=$('#ns').value;if(!n||p.length<10){toast('Pon nombre y teléfono',true);return}
+    if(p.length===10)p='+52'+p;else p='+'+p;
+    $('#ok').innerHTML='<span class="spin"></span>';
+    try{
+      const r=await api('/contacts/upsert',{method:'POST',body:{locationId:LOC,firstName:n,phone:p,source:'App Luis - '+s,assignedTo:LUIS,tags:['app-luis',s.toLowerCase().replace(/\W+/g,'-')]}});
+      const cid=r.contact?.id;
+      const ex=await oppDeContacto(cid);
+      if(!ex)await api('/opportunities/',{method:'POST',body:{pipelineId:PIPE,locationId:LOC,name:n+' - '+s,pipelineStageId:S.contactado,status:'open',contactId:cid,assignedTo:LUIS,monetaryValue:PRECIO.contado}});
+      st.tab='contactado';done(ex?'Ya existía: lo dejé como estaba':'Cliente agregado en Contactados');
+    }catch(e){toast('No se guardó: '+e.message,true);$('#ok').textContent='Guardar'}
+  });
+}
+
+function menu(){
+  sheet(`<h2>Menú</h2><div class="sub">HG Cierres · todo se guarda en GoHighLevel</div><div class="opts">
+  <button class="opt" id="m1"><span class="n">⟳</span><span><b>Actualizar todo</b></span></button>
+  <button class="opt" id="m2"><span class="n">⎋</span><span><b>Cerrar sesión en este teléfono</b><small>Borra la llave de este cel</small></span></button></div>
+  <div class="row"><button class="btn" id="x">Cerrar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#m1').addEventListener('click',()=>{cerrar();loadCounts();loadTab(true)});
+  $('#m2').addEventListener('click',()=>{cerrar();salir()});
+}
+function salir(msg){try{localStorage.removeItem('hg_tok')}catch(e){}token=null;renderLogin(msg)}
+
+function start(){renderShell();loadCounts();loadTab(true)}
+token?start():renderLogin();
+}
+</script>
+</body>
+</html>
