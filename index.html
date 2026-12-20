@@ -179,7 +179,7 @@ function renderTabs(){
 
 async function loadCounts(){
   await Promise.all(TABS.filter(t=>t.k!=='agenda').map(async t=>{
-    try{const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,pipelineStageId:t.st,status:t.status||'open',limit:1}});st.counts[t.k]=r.meta?.total??0}catch(e){}
+    try{const r=await api('/opportunities/search',{query:{location_id:LOC,pipeline_id:PIPE,pipeline_stage_id:t.st,status:t.status||'open',limit:1}});st.counts[t.k]=r.meta?.total??0}catch(e){}
   }));
   renderTabs();
 }
@@ -192,7 +192,7 @@ async function loadTab(reset){
   if(reset)L.innerHTML=searchBox()+'<div class="empty"><span class="spin"></span></div>';
   bindSearch();
   try{
-    const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,pipelineStageId:tab.st,status:tab.status||'open',limit:50,page:st.page,q:st.q||undefined,order:'added_desc'}});
+    const r=await api('/opportunities/search',{query:{location_id:LOC,pipeline_id:PIPE,pipeline_stage_id:tab.st,status:tab.status||'open',limit:50,page:st.page,q:st.q||undefined,order:'added_desc'}});
     st.items=st.items.concat(r.opportunities||[]);st.total=r.meta?.total??st.items.length;
     if(!st.q){st.counts[tab.k]=st.total;renderTabs()}
     renderList();
@@ -237,7 +237,7 @@ async function loadAgenda(){
     L.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>marcarVisita(st.events[+b.dataset.n],false)));
   }catch(e){L.innerHTML=`<div class="empty">No se pudo cargar la agenda: ${esc(e.message)}</div>`}
 }
-async function oppDeContacto(cid){const r=await api('/opportunities/search',{query:{locationId:LOC,pipelineId:PIPE,contactId:cid,status:'all',limit:5}});return(r.opportunities||[])[0]}
+async function oppDeContacto(cid){const r=await api('/opportunities/search',{query:{location_id:LOC,pipeline_id:PIPE,contact_id:cid,status:'all',limit:5}});return(r.opportunities||[])[0]}
 async function marcarVisita(e,vino){
   try{
     await api('/calendars/events/appointments/'+e.id,{method:'PUT',ver:'2021-04-15',body:{appointmentStatus:vino?'showed':'noshow'}});
