@@ -208,13 +208,14 @@ function renderList(){
     const dias=(Date.now()-new Date(o.lastStageChangeAt||o.updatedAt))/864e5;
     const tags=(c.tags||[]).filter(t=>/apartado|contado|credito|paquete|no-vino|referido|paisano|venta/i.test(t));
     return`<div class="card ${dias>3&&st.tab!=='ganado'?'vieja':''}"><h3>${esc(nom)}</h3>
-    <div class="meta">${esc(ph)} · en esta etapa ${esc(hace(o.lastStageChangeAt||o.updatedAt))}${o.source?' · '+esc(o.source):''}</div>
+    <div class="meta">${ph?esc(ph):'<b style="color:#b26a00">Sin teléfono (escribió por Messenger/IG)</b>'} · en esta etapa ${esc(hace(o.lastStageChangeAt||o.updatedAt))}${o.source?' · '+esc(o.source):''}</div>
     ${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
-    <div class="acts">${ph?`<a class="btn" href="${esc(waLink(ph))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(tel(ph))}">Llamar</a>`:'<span></span><span></span>'}
+    <div class="acts">${ph?`<a class="btn" href="${esc(waLink(ph))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(tel(ph))}">Llamar</a>`:`<a class="btn" href="https://app.gohighlevel.com/v2/location/${LOC}/contacts/detail/${esc(o.contactId)}" target="_blank" rel="noopener">Ver chat</a><button class="btn" data-tel="${i}">+ Teléfono</button>`}
     <button class="btn pri" data-i="${i}">Mover ▸</button></div></div>`}).join('');
   L.innerHTML=searchBox()+(cards||`<div class="empty">${st.q?'Sin resultados.':'Nada en esta etapa.'}</div>`)+(st.items.length<st.total?`<button class="btn more" id="mas">Ver más (${st.total-st.items.length})</button>`:'');
   bindSearch();
   L.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>acciones(st.items[+b.dataset.i])));
+  L.querySelectorAll('[data-tel]').forEach(b=>b.addEventListener('click',()=>ponerTel(st.items[+b.dataset.tel])));
   const m=$('#mas');m&&m.addEventListener('click',()=>{st.page++;m.innerHTML='<span class="spin"></span>';loadTab(false)});
 }
 
@@ -327,6 +328,11 @@ function elegirTipo(o,paso){
       else{await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['venta-cerrada',t]);await nota(o.contactId,'VENTA CERRADA · '+TIPO_TXT[t]+(lote?' · '+lote:''));done('¡Venta registrada!')}
     }catch(e){toast('No se guardó: '+e.message,true)}
   }));
+}
+function ponerTel(o){
+  sheet(`<h2>Agregar teléfono</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · pídeselo por el chat y guárdalo aquí</div><label for="tt">Teléfono (10 dígitos)</label><input class="in" id="tt" inputmode="tel" autocomplete="off"><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#ok').addEventListener('click',async()=>{let p=tel($('#tt').value);if(p.length<10){toast('Pon 10 dígitos',true);return}p=p.length===10?'+52'+p:'+'+p;try{await api('/contacts/'+o.contactId,{method:'PUT',body:{phone:p}});done('Teléfono guardado')}catch(e){toast('No se guardó: '+e.message,true)}});
 }
 function pedirNota(o){
   sheet(`<h2>Nota</h2><div class="sub">${esc((o.contact||{}).name||o.name)}</div><textarea class="in" id="nt" placeholder="Ej. Quiere ir el sábado con su esposa"></textarea><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
