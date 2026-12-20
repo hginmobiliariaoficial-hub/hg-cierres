@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cierres</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--pri:#1e3a8a;--acc:#14b8a6;--ink:#0f172a;--mute:#5b6476;--bg:#f3f5f9;--card:#fff;--line:#dde3ec;--rojo:#c62828}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+h1,h2,h3,.kpi b,.fab{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px}
+.logo{height:38px;max-width:110px;object-fit:contain;background:#fff;border-radius:8px;padding:3px 6px}
+.mono{width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.top h1{font-size:20px;line-height:1.1;font-weight:700;margin:0;flex:1}
+.top small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.icon{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:20px;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.kpi{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 4px;text-align:center}
+.kpi b{display:block;font-weight:700;font-size:22px;line-height:1.1}
+.kpi span{font-size:11px;opacity:.9;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi.on{background:var(--acc);color:var(--pri)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:var(--hh,150px);z-index:4;scrollbar-width:none}
+nav button{flex:none;border:1px solid var(--line);background:#fff;color:var(--pri);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+nav button i{font-style:normal;opacity:.7;margin-left:4px}
+main{padding:12px 12px 110px;max-width:720px;margin:0 auto}
+.search input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff;margin-bottom:10px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(15,23,42,.08);border-left:5px solid var(--acc)}
+.card.vieja{border-left-color:#f5a623}
+.card h3{margin:0;font-size:17px;line-height:1.2;font-weight:600}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:11px;background:#e7f7f5;color:#0b6b60;border-radius:6px;padding:2px 6px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--pri);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none;gap:6px;padding:0 10px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.aq{background:var(--acc);color:var(--pri);border-color:var(--acc)}
+.btn.red{color:var(--rojo);border-color:#f3c7c7}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.more{width:100%;margin-top:6px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);height:56px;padding:0 20px;border-radius:28px;border:0;background:var(--acc);color:var(--pri);font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(15,23,42,.3);z-index:6}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,15,40,.5);display:none;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto;z-index:11;transform:translateY(105%);transition:transform .2s;max-width:720px;margin:0 auto}
+.open .sheet-bg{display:block}.open .sheet{transform:none}
+.sheet h2{font-size:19px;font-weight:700;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;min-height:54px;color:var(--ink);width:100%}
+.opt b{display:block;font-weight:600}
+.opt small{color:var(--mute)}
+.opt .n{flex:none;width:32px;height:32px;border-radius:8px;background:#e8edf8;color:var(--pri);display:grid;place-items:center;font-weight:700}
+.opt.cur{border-color:var(--acc);background:#effcfa}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slot{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;color:var(--pri);font-weight:600;min-height:52px}
+.slot small{display:block;color:var(--mute);font-weight:500}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.in{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+textarea.in{height:96px;padding:10px}
+.row{display:flex;gap:8px;margin-top:14px}.row>*{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none;max-width:90vw;text-align:center}
+.toast.err{background:var(--rojo)}
+.login{max-width:460px;margin:0 auto;padding:30px 20px 60px}
+.login .big{width:150px;max-height:90px;object-fit:contain;display:block;margin:10px auto 16px}
+.login .mono{width:64px;height:64px;font-size:28px;margin:10px auto 16px;border-radius:16px}
+.login h2{font-size:24px;color:var(--pri);text-align:center;margin:0 0 8px}
+.login p{color:var(--mute);font-size:14px}
+.step{background:#fff;border-radius:14px;padding:14px;margin:12px 0;border:1px solid var(--line)}
+.step h3{margin:0 0 4px;font-size:16px;color:var(--pri)}
+.ev{display:flex;gap:12px;align-items:flex-start}
+.ev .hora{flex:none;background:var(--pri);color:#fff;border-radius:10px;padding:6px 8px;text-align:center;font-weight:600;font-size:13px;line-height:1.2;min-width:64px}
+.ev .hora b{display:block;font-size:18px}
+.st{font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;background:#e8edf8;color:var(--pri)}
+.st.showed{background:#dff7e9;color:#106b3a}.st.noshow,.st.cancelled{background:#fde4e4;color:var(--rojo)}
+.demo-bar{background:#fff7d6;color:#6b5200;font-size:13px;padding:8px 12px;text-align:center;border-bottom:1px solid #f1e3a6}
+.demo-bar select{border:1px solid #e3cf86;border-radius:8px;padding:4px 6px;background:#fff;margin-left:6px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #cde;border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}.spin{animation:none}}
+</style>
+</head>
+<body>
+<div id="demobar"></div>
+<div id="app"></div>
+<div id="sh" class=""><div class="sheet-bg" id="shbg"></div><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+  App de Cierres para GoHighLevel (plantilla marca blanca).
+  - Sin datos de ningún cliente en el código. Todo vive en config.json (junto a este archivo)
+    o en el asistente de configuración, que lo guarda en el teléfono.
+  - La llave (Private Integration Token "pit-...") se guarda solo en el teléfono.
+  - Modo demo con datos ficticios: abrir con ?demo o con el botón "Ver demo".
+*/
+{
+const API='https://services.leadconnectorhq.com';
+const K_TOK='cx_tok',K_CFG='cx_cfg',K_TAB='cx_tab',K_YO='cx_yo';
+const ROLES=[
+ ['agendada','Cita agendada','Al mover aquí se elige día y hora en el calendario'],
+ ['realizada','Ya vino a la cita','Marca la cita como "sí vino"'],
+ ['apartado','Apartado / anticipo','Pide producto y lo etiqueta'],
+ ['ganado','Venta cerrada','Pide producto y marca la oportunidad como ganada']
+];
+const BASE={
+ marca:{nombre:'Mi Empresa',app:'Cierres',logo:'',color:'#1e3a8a',acento:'#14b8a6'},
+ tz:'America/Mazatlan',
+ locationId:'',pipelineId:'',calendarId:'',
+ etapas:{},
+ cita:{nombre:'Cita',lugar:'',horas:1},
+ apartado:{nombre:'Apartado',monto:''},
+ productos:[{k:'producto',txt:'Producto',precio:0}],
+ motivos:['No le alcanza','Está muy lejos','Ya compró en otro lado','No contesta','Solo preguntaba','Otro'],
+ fuentes:['Referido','Llegó al local','Llamada','Facebook','Otro'],
+ soloMios:false,
+ prefijoNota:'[App]'
+};
+
+/* ---------- GIROS DEMO ---------- */
+const GIROS={
+ inmo:{nombre:'Inmobiliaria Demo',sub:'Fraccionamiento campestre',color:'#1e3a8a',acento:'#14b8a6',
+  etapas:['Lead nuevo','Contactado','Recorrido agendado','Ya visitó','Apartado','Vendido'],
+  cita:{nombre:'Recorrido',lugar:'Punto de reunión',horas:2},apartado:{nombre:'Apartado',monto:'$5,000'},
+  productos:[{k:'contado',txt:'Lote de contado',precio:35000},{k:'credito',txt:'Lote a crédito (total a plazos)',precio:60000},{k:'paquete',txt:'Paquete 2 lotes',precio:52500}],
+  dias:[3,5,6,0],horas:[10,12,14]},
+ autos:{nombre:'Autos Demo',sub:'Agencia de seminuevos',color:'#0f172a',acento:'#f59e0b',
+  etapas:['Lead nuevo','Contactado','Prueba de manejo','Ya manejó','Solicitud de crédito','Entregado'],
+  cita:{nombre:'Prueba de manejo',lugar:'Agencia',horas:1},apartado:{nombre:'Solicitud',monto:'enganche'},
+  productos:[{k:'sedan',txt:'Sedán 2022',precio:289000},{k:'suv',txt:'SUV 2021',precio:415000},{k:'pickup',txt:'Pickup 2020',precio:360000}],
+  dias:[1,2,3,4,5,6],horas:[10,11,12,13,16,17]},
+ clinica:{nombre:'Clínica Dental Demo',sub:'Ortodoncia y estética',color:'#0e7490',acento:'#a3e635',
+  etapas:['Lead nuevo','Contactado','Valoración agendada','Ya se valoró','Plan aceptado','Tratamiento pagado'],
+  cita:{nombre:'Valoración',lugar:'Consultorio',horas:1},apartado:{nombre:'Plan aceptado',monto:'anticipo'},
+  productos:[{k:'brackets',txt:'Brackets',precio:18000},{k:'alineadores',txt:'Alineadores',precio:45000},{k:'blanqueamiento',txt:'Blanqueamiento',precio:3500}],
+  dias:[1,2,3,4,5],horas:[9,10,11,12,16,17,18]}
+};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const merge=(c)=>Object.assign({},BASE,c||{},{marca:Object.assign({},BASE.marca,(c||{}).marca),cita:Object.assign({},BASE.cita,(c||{}).cita),apartado:Object.assign({},BASE.apartado,(c||{}).apartado),etapas:Object.assign({},(c||{}).etapas)});
+
+let DEMO=!!window.CX_DEMO||/[?&]demo\b/.test(location.search);
+let token=ls.get(K_TOK);
+let CFG=null,SERVER_CFG=false,YO=ls.get(K_YO)||'';
+let STAGES=[];/* [{id,name}] del pipeline */
+const st={tab:'',q:'',items:[],page:1,total:0,counts:{},events:[]};
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',err?6000:2600)}
+function sheet(html){$('#sheet').innerHTML=html;$('#sh').className='open'}
+function cerrar(){$('#sh').className=''}
+$('#shbg').addEventListener('click',cerrar);
+
+function aplicarMarca(){
+  const m=CFG.marca;const r=document.documentElement.style;
+  r.setProperty('--pri',m.color||BASE.marca.color);r.setProperty('--acc',m.acento||BASE.marca.acento);
+  document.title=(m.app||'Cierres')+' · '+(m.nombre||'');
+  const tc=document.querySelector('meta[name=theme-color]');tc&&tc.setAttribute('content',m.color||BASE.marca.color);
+}
+function logoHtml(cls){const m=CFG.marca;return m.logo?`<img class="${cls||'logo'}" src="${esc(m.logo)}" alt="${esc(m.nombre)}">`:`<div class="mono">${esc((m.nombre||'C').trim().charAt(0).toUpperCase())}</div>`}
+
+/* ---------- API real ---------- */
+async function apiReal(path,{method='GET',body,ver='2021-07-28',query}={}){
+  const u=new URL(API+path);
+  if(query)for(const[k,v]of Object.entries(query))if(v!==undefined&&v!==null&&v!=='')u.searchParams.set(k,v);
+  const r=await fetch(u,{method,headers:{Authorization:'Bearer '+token,Version:ver,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}
+  if(!r.ok){const m=j&&(Array.isArray(j.message)?j.message.join(', '):j.message)||('Error '+r.status);const e=new Error(m);e.status=r.status;throw e}
+  return j||{};
+}
+
+/* ---------- API demo (datos ficticios en memoria) ---------- */
+let MOCK=null;
+function mockInit(g){
+  const G=GIROS[g];const now=Date.now();
+  const N=['María López','Juan Pérez','Ana Torres','Carlos Ruiz','Lucía Gómez','Pedro Sánchez','Sofía Díaz','Miguel Castro','Laura Morales','José Ramos','Elena Vargas','Diego Herrera','Paola Mendoza','Ricardo Flores','Andrea Ríos','Jorge Navarro','Fernanda Cruz','Luis Ortega','Daniela Reyes','Óscar Medina','Valeria Silva','Hugo Peña','Karla Ibarra','Raúl Campos','Mónica Luna','Iván Soto','Gabriela Vega','Arturo León','Rosa Delgado','Emilio Fuentes'];
+  const stages=G.etapas.map((n,i)=>({id:'s'+i,name:n}));
+  const dist=[9,7,4,4,3,3];const opps=[];let k=0;
+  dist.forEach((c,si)=>{for(let i=0;i<c;i++){const nom=N[k%N.length];const id='o'+k;const p=G.productos[k%G.productos.length];
+    opps.push({id,name:nom,contactId:'c'+k,pipelineId:'p1',pipelineStageId:stages[si].id,status:si===5?'won':'open',monetaryValue:si>=4?p.precio:0,source:['Facebook','Referido','Instagram','Llamada'][k%4],
+      lastStageChangeAt:new Date(now-((k*37)%120)*36e5).toISOString(),updatedAt:new Date(now-((k*37)%120)*36e5).toISOString(),
+      contact:{id:'c'+k,name:nom,phone:'+52 669 000 '+String(1000+k).slice(-4),tags:si>=4?[p.k]:[]}});k++}});
+  for(let i=0;i<3;i++){const nom=N[k%N.length];opps.push({id:'o'+k,name:nom,contactId:'c'+k,pipelineId:'p1',pipelineStageId:stages[1].id,status:'lost',source:'Facebook',lastStageChangeAt:new Date(now-200*36e5).toISOString(),contact:{id:'c'+k,name:nom,phone:'+52 669 000 '+String(1000+k).slice(-4),tags:[]}});k++}
+  const events=[];opps.filter(o=>o.pipelineStageId===stages[2].id).forEach((o,i)=>{const d=new Date();d.setDate(d.getDate()+i);d.setUTCHours(G.horas[i%G.horas.length]+7,0,0,0);events.push({id:'e'+i,calendarId:'cal1',contactId:o.contactId,title:G.cita.nombre+' - '+o.name,startTime:d.toISOString(),appointmentStatus:'confirmed'})});
+  MOCK={g,G,stages,opps,events,seq:1000};
+}
+async function apiDemo(path,{method='GET',body,query={}}={}){
+  await new Promise(r=>setTimeout(r,120));
+  const M=MOCK;let m;
+  if(path==='/opportunities/pipelines')return{pipelines:[{id:'p1',name:'Ventas',stages:M.stages}]};
+  if(path==='/calendars/')return{calendars:[{id:'cal1',name:M.G.cita.nombre+'s'}]};
+  if(path==='/users/')return{users:[{id:'u1',name:'Vendedor Demo'},{id:'u2',name:'Asesora Demo'}]};
+  if(path==='/opportunities/search'){
+    let L=M.opps.filter(o=>(!query.pipeline_stage_id||o.pipelineStageId===query.pipeline_stage_id)&&(!query.contact_id||o.contactId===query.contact_id)&&(!query.status||query.status==='all'||o.status===query.status));
+    if(query.q){const q=query.q.toLowerCase();L=L.filter(o=>(o.name+' '+o.contact.phone).toLowerCase().includes(q))}
+    L.sort((a,b)=>new Date(b.lastStageChangeAt)-new Date(a.lastStageChangeAt));
+    const lim=+query.limit||50,pg=+query.page||1;return{opportunities:L.slice((pg-1)*lim,pg*lim),meta:{total:L.length}};
+  }
+  if((m=path.match(/^\/opportunities\/(o\d+)$/))&&method==='PUT'){const o=M.opps.find(x=>x.id===m[1]);if(body.pipelineStageId&&body.pipelineStageId!==o.pipelineStageId)o.lastStageChangeAt=new Date().toISOString();Object.assign(o,{pipelineStageId:body.pipelineStageId||o.pipelineStageId,status:body.status||o.status},body.monetaryValue!=null?{monetaryValue:body.monetaryValue}:{});return{opportunity:o}}
+  if(path==='/opportunities/'&&method==='POST'){const c=M.contacts?.[body.contactId]||{id:body.contactId,name:body.name,phone:'',tags:[]};const o={id:'o'+(M.seq++),name:body.name,contactId:body.contactId,pipelineId:'p1',pipelineStageId:body.pipelineStageId,status:'open',source:'App',lastStageChangeAt:new Date().toISOString(),contact:c};M.opps.unshift(o);return{opportunity:o}}
+  if(path==='/contacts/upsert'){const ex=M.opps.find(o=>o.contact.phone.replace(/\D/g,'').endsWith(body.phone.replace(/\D/g,'').slice(-10)));if(ex)return{contact:{id:ex.contactId}};const id='c'+(M.seq++);M.contacts=M.contacts||{};M.contacts[id]={id,name:body.firstName,phone:body.phone,tags:body.tags||[]};return{contact:{id}}}
+  if((m=path.match(/^\/contacts\/(c\d+)\/tags$/))){M.opps.filter(o=>o.contactId===m[1]).forEach(o=>o.contact.tags=[...new Set(o.contact.tags.concat(body.tags))]);return{}}
+  if(/\/notes$/.test(path))return{};
+  if((m=path.match(/^\/contacts\/(c\d+)\/appointments$/)))return{events:M.events.filter(e=>e.contactId===m[1])};
+  if(path==='/calendars/events')return{events:M.events};
+  if(/free-slots$/.test(path)){const out={};const d=new Date();d.setHours(0,0,0,0);for(let i=1;i<15;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(!M.G.dias.includes(x.getDay()))continue;const key=x.toISOString().slice(0,10);out[key]={slots:M.G.horas.map(h=>{const y=new Date(x);y.setUTCHours(h+7);return y.toISOString()})}}return out}
+  if(path==='/calendars/events/appointments'&&method==='POST'){const e={id:'e'+(M.seq++),calendarId:'cal1',contactId:body.contactId,title:body.title,startTime:body.startTime,appointmentStatus:'confirmed'};M.events.push(e);return e}
+  if((m=path.match(/^\/calendars\/events\/appointments\/(e\d+)$/))){const e=M.events.find(x=>x.id===m[1]);e&&Object.assign(e,body);return e||{}}
+  return{};
+}
+const api=(p,o)=>DEMO?apiDemo(p,o):apiReal(p,o);
+
+function demoConfig(g){
+  const G=GIROS[g];const e={};['nuevo','contactado','agendada','realizada','apartado','ganado'].forEach((r,i)=>e[r]='s'+i);
+  return merge({marca:{nombre:G.nombre,app:'Cierres',logo:'',color:G.color,acento:G.acento},locationId:'demo',pipelineId:'p1',calendarId:'cal1',etapas:e,cita:G.cita,apartado:G.apartado,productos:G.productos,sub:G.sub});
+}
+function demoBar(){
+  if(!DEMO){$('#demobar').innerHTML='';return}
+  $('#demobar').innerHTML=`<div class="demo-bar">DEMO con datos ficticios · Giro:<select id="giro">${Object.entries(GIROS).map(([k,g])=>`<option value="${k}" ${MOCK&&MOCK.g===k?'selected':''}>${esc(g.sub)}</option>`).join('')}</select></div>`;
+  $('#giro').addEventListener('change',e=>iniciarDemo(e.target.value));
+}
+function iniciarDemo(g){DEMO=true;mockInit(g);CFG=demoConfig(g);YO='u1';st.tab='';st.counts={};aplicarMarca();demoBar();cargarYEntrar()}
+
+/* ---------- utilidades ---------- */
+const fmtFecha=(d,o)=>new Intl.DateTimeFormat('es-MX',{timeZone:CFG.tz,...o}).format(new Date(d));
+function hace(d){const m=Math.round((Date.now()-new Date(d))/60000);if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<48)return'hace '+h+' h';return'hace '+Math.round(h/24)+' días'}
+const tel=p=>String(p||'').replace(/[^\d]/g,'');
+function waLink(p){let n=tel(p);if(n.length===10)n='52'+n;if(n.startsWith('521')&&n.length===13)n='52'+n.slice(3);return'https://wa.me/'+n}
+const roleOf=id=>Object.keys(CFG.etapas).find(r=>CFG.etapas[r]===id);
+const stageName=id=>(STAGES.find(s=>s.id===id)||{}).name||'';
+const plural=w=>/[aeiouáéó]$/i.test(w)?w+'s':w+'es';
+const money=n=>'$'+Number(n||0).toLocaleString('es-MX');
+
+/* ---------- LOGIN ---------- */
+function renderLogin(msg){
+  demoBar();
+  const pre=!!(CFG&&CFG.locationId);
+  $('#app').innerHTML=`<div class="login">${logoHtml('big')}<h2>${esc(CFG.marca.app||'Cierres')}</h2>
+  <p>App para mover a tus clientes por etapas, agendar citas y registrar ventas. Todo se guarda directo en tu CRM.</p>
+  ${pre?'':`<label for="loc">ID de la subcuenta (Location ID)</label><input class="in" id="loc" autocomplete="off" placeholder="Ej. 4vAy...">`}
+  <label for="tok">Llave de acceso</label>
+  <input class="in" id="tok" type="password" autocomplete="off" placeholder="pit-...">
+  ${msg?`<p style="color:var(--rojo);white-space:pre-line">${esc(msg)}</p>`:''}
+  <div class="row"><button class="btn pri" id="entrar">Entrar</button></div>
+  <p style="font-size:12px">La llave se guarda solo en este teléfono. Si pierdes el teléfono, avisa para que la cambien. Lo más fácil: pide que te muestren el código QR desde otro celular que ya tenga la app.</p>
+  <div class="row"><button class="btn" id="verdemo">Ver demo con datos de prueba</button></div></div>`;
+  $('#verdemo').addEventListener('click',()=>iniciarDemo('inmo'));
+  $('#entrar').addEventListener('click',async()=>{
+    const v=$('#tok').value.replace(/^\s*bearer\s+/i,'').replace(/\s+/g,'');const loc=pre?CFG.locationId:($('#loc').value||'').trim();
+    if(!v||!loc){toast('Falta la llave'+(pre?'':' o el ID'),true);return}
+    token=v;if(!pre)CFG.locationId=loc;$('#entrar').innerHTML='<span class="spin"></span>';
+    try{await api('/opportunities/pipelines',{query:{locationId:CFG.locationId}})}
+    catch(e){token=null;return renderLogin(e.status===401?'La llave no es válida: revisa que esté completa (empieza con "pit-") y que se creó DENTRO de la subcuenta, no en la agencia.':e.status===403?'La llave no tiene permiso de oportunidades, o el ID de subcuenta no corresponde a esa llave.':'No se pudo entrar: '+e.message)}
+    ls.set(K_TOK,v);
+    if(!pre||!CFG.pipelineId){ls.set(K_CFG,JSON.stringify(CFG));return asistente()}
+    cargarYEntrar();
+  });
+}
+
+/* ---------- ASISTENTE DE CONFIGURACIÓN (lo usa quien instala) ---------- */
+async function asistente(){
+  $('#app').innerHTML='<div class="login"><div class="empty"><span class="spin"></span> Leyendo tu CRM…</div></div>';
+  let pipes=[],cals=[],users=[];
+  try{pipes=(await api('/opportunities/pipelines',{query:{locationId:CFG.locationId}})).pipelines||[]}catch(e){return renderLogin('No pude leer los embudos: '+e.message)}
+  try{cals=(await api('/calendars/',{query:{locationId:CFG.locationId}})).calendars||[]}catch(e){}
+  try{users=(await api('/users/',{query:{locationId:CFG.locationId}})).users||[]}catch(e){}
+  const c=CFG;
+  const guess=(stages,re)=>(stages.find(s=>re.test(s.name))||{}).id||'';
+  const REs={nuevo:/nuev|new|lead/i,contactado:/contact/i,agendada:/agend|cita|program|schedul/i,realizada:/realiz|visit|asisti|vino|valor/i,apartado:/apart|anticip|propuesta|enganche|solicit/i,ganado:/ganad|vend|cerrad|won|pagad|entreg/i};
+  function etapasHtml(pid){const p=pipes.find(x=>x.id===pid)||pipes[0]||{stages:[]};const opt=sel=>`<option value="">— no usar —</option>`+p.stages.map(s=>`<option value="${esc(s.id)}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('');
+    return[['nuevo','Leads nuevos'],['contactado','Contactado'],...ROLES.map(r=>[r[0],r[1]])].map(([r,t])=>`<label>${esc(t)}</label><select class="in" data-rol="${r}">${opt(c.etapas[r]||guess(p.stages,REs[r]))}</select>`).join('')}
+  const pid0=c.pipelineId||(pipes[0]||{}).id||'';
+  $('#app').innerHTML=`<div class="login"><h2>Configurar app</h2><p>Esto se hace una sola vez por empresa. Al final te doy el archivo <b>config.json</b> para dejarlo instalado.</p>
+  <div class="step"><h3>1. Marca</h3>
+   <label>Nombre de la empresa</label><input class="in" id="w_nom" value="${esc(c.marca.nombre)}">
+   <label>Nombre de la app</label><input class="in" id="w_app" value="${esc(c.marca.app)}">
+   <label>Logo (dirección https de la imagen, opcional)</label><input class="in" id="w_logo" value="${esc(c.marca.logo)}" placeholder="https://...">
+   <div class="row"><div><label>Color principal</label><input class="in" type="color" id="w_c1" value="${esc(c.marca.color)}"></div><div><label>Color acento</label><input class="in" type="color" id="w_c2" value="${esc(c.marca.acento)}"></div></div></div>
+  <div class="step"><h3>2. Embudo y etapas</h3>
+   <label>Embudo (pipeline)</label><select class="in" id="w_pipe">${pipes.map(p=>`<option value="${esc(p.id)}" ${p.id===pid0?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+   <div id="w_etapas">${etapasHtml(pid0)}</div></div>
+  <div class="step"><h3>3. Citas</h3>
+   <label>Calendario</label><select class="in" id="w_cal"><option value="">— sin calendario —</option>${cals.map((k,i)=>`<option value="${esc(k.id)}" ${k.id===c.calendarId||(!c.calendarId&&i===0)?'selected':''}>${esc(k.name)}</option>`).join('')}</select>
+   <label>¿Cómo se llama la cita?</label><input class="in" id="w_cn" value="${esc(c.cita.nombre)}" placeholder="Recorrido, Valoración, Prueba de manejo…">
+   <label>Lugar</label><input class="in" id="w_cl" value="${esc(c.cita.lugar)}">
+   <label>Duración (horas)</label><input class="in" id="w_ch" inputmode="decimal" value="${esc(c.cita.horas)}"></div>
+  <div class="step"><h3>4. Productos y precios</h3><p>Uno por renglón: <b>Nombre | precio</b></p>
+   <textarea class="in" id="w_prod">${esc(c.productos.map(p=>p.txt+' | '+p.precio).join('\n'))}</textarea>
+   <label>Nombre del paso de apartado/anticipo</label><input class="in" id="w_ap" value="${esc(c.apartado.nombre)}">
+   <label>Monto o texto del apartado (opcional)</label><input class="in" id="w_apm" value="${esc(c.apartado.monto)}"></div>
+  <div class="step"><h3>5. Equipo y textos</h3>
+   <label><input type="checkbox" id="w_mios" ${c.soloMios?'checked':''}> Cada vendedor ve solo sus clientes asignados</label>
+   ${users.length?'':'<p style="font-size:12px">No pude leer usuarios (la llave no tiene permiso de usuarios). La app funciona igual, sin separar por vendedor.</p>'}
+   <label>Motivos de pérdida (uno por renglón)</label><textarea class="in" id="w_mot">${esc(c.motivos.join('\n'))}</textarea>
+   <label>¿De dónde vienen los clientes nuevos? (uno por renglón)</label><textarea class="in" id="w_fue">${esc(c.fuentes.join('\n'))}</textarea>
+   <label>Zona horaria</label><input class="in" id="w_tz" value="${esc(c.tz)}"></div>
+  <div class="row"><button class="btn pri" id="w_ok">Guardar y entrar</button></div>
+  <div class="row"><button class="btn" id="w_dl">Descargar config.json</button></div>
+  <p style="font-size:12px">config.json no contiene la llave. Súbelo junto a la app para que los vendedores entren sin configurar nada.</p></div>`;
+  $('#w_pipe').addEventListener('change',e=>{c.etapas={};$('#w_etapas').innerHTML=etapasHtml(e.target.value)});
+  const leer=()=>{
+    c.marca={nombre:$('#w_nom').value.trim()||'Mi Empresa',app:$('#w_app').value.trim()||'Cierres',logo:$('#w_logo').value.trim(),color:$('#w_c1').value,acento:$('#w_c2').value};
+    c.pipelineId=$('#w_pipe').value;c.etapas={};document.querySelectorAll('[data-rol]').forEach(s=>{if(s.value)c.etapas[s.dataset.rol]=s.value});
+    c.calendarId=$('#w_cal').value;c.cita={nombre:$('#w_cn').value.trim()||'Cita',lugar:$('#w_cl').value.trim(),horas:parseFloat($('#w_ch').value)||1};
+    c.productos=$('#w_prod').value.split('\n').map(l=>l.split('|')).filter(a=>a[0].trim()).map((a,i)=>({k:a[0].trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'p'+i,txt:a[0].trim(),precio:parseFloat(String(a[1]||'').replace(/[^\d.]/g,''))||0}));
+    c.apartado={nombre:$('#w_ap').value.trim()||'Apartado',monto:$('#w_apm').value.trim()};
+    c.soloMios=$('#w_mios').checked;c.motivos=$('#w_mot').value.split('\n').map(s=>s.trim()).filter(Boolean);c.fuentes=$('#w_fue').value.split('\n').map(s=>s.trim()).filter(Boolean);c.tz=$('#w_tz').value.trim()||'America/Mazatlan';
+    return c;
+  };
+  $('#w_dl').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(leer(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='config.json';a.click()});
+  $('#w_ok').addEventListener('click',()=>{leer();if(!c.pipelineId||!c.etapas.nuevo){toast('Elige el embudo y la etapa de leads nuevos',true);return}ls.set(K_CFG,JSON.stringify(c));aplicarMarca();cargarYEntrar()});
+}
+
+/* ---------- ¿Quién eres? ---------- */
+async function quienEres(){
+  let users=[];try{users=(await api('/users/',{query:{locationId:CFG.locationId}})).users||[]}catch(e){}
+  if(!users.length){YO='';return true}
+  return new Promise(res=>{
+    $('#app').innerHTML=`<div class="login">${logoHtml('big')}<h2>¿Quién eres?</h2><p>Así tus clientes nuevos y tus notas quedan a tu nombre.</p><div class="opts">${users.map((u,i)=>`<button class="opt" data-u="${i}"><span class="n">${esc((u.name||u.firstName||'?').charAt(0))}</span><span><b>${esc(u.name||((u.firstName||'')+' '+(u.lastName||'')))}</b></span></button>`).join('')}</div></div>`;
+    document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{YO=users[+b.dataset.u].id;ls.set(K_YO,YO);res(true)}));
+  });
+}
+
+/* ---------- ARRANQUE ---------- */
+function tabs(){
+  const T=STAGES.map(s=>({k:s.id,t:s.name,st:s.id,status:'open'})).filter(t=>t.k!==CFG.etapas.ganado);
+  if(CFG.calendarId)T.splice(Math.min(2,T.length),0,{k:'agenda',t:plural(CFG.cita.nombre)});
+  T.push({k:'ganado',t:'Ganados',status:'won'},{k:'perdido',t:'Perdidos',status:'lost'});
+  return T;
+}
+async function cargarYEntrar(){
+  $('#app').innerHTML='<div class="login"><div class="empty"><span class="spin"></span></div></div>';
+  try{const r=await api('/opportunities/pipelines',{query:{locationId:CFG.locationId}});const p=(r.pipelines||[]).find(x=>x.id===CFG.pipelineId);if(!p)throw new Error('No encontré el embudo configurado. Vuelve a configurar.');STAGES=p.stages||[]}
+  catch(e){if(e.status===401)return salir('La llave ya no sirve. Pide una nueva.');toast(e.message,true);return DEMO?null:asistente()}
+  if(!DEMO&&!YO)await quienEres();
+  const T=tabs();if(!T.some(t=>t.k===st.tab))st.tab=ls.get(K_TAB)&&T.some(t=>t.k===ls.get(K_TAB))&&!DEMO?ls.get(K_TAB):T[0].k;
+  renderShell();loadCounts();loadTab(true);
+}
+
+/* ---------- SHELL ---------- */
+function renderShell(){
+  $('#app').innerHTML=`<header id="hd"><div class="top">${logoHtml()}<h1>Mis clientes<small>${esc(CFG.marca.nombre)}${CFG.sub?' · '+esc(CFG.sub):''}</small></h1>
+  <button class="icon" id="ref" aria-label="Actualizar">⟳</button><button class="icon" id="menu" aria-label="Menú">☰</button></div>
+  <div class="kpis" id="kpis"></div></header>
+  <nav id="tabs"></nav><main id="list"></main>
+  <button class="fab" id="nuevo">+ Cliente</button>`;
+  $('#ref').addEventListener('click',()=>{loadCounts();loadTab(true)});
+  $('#menu').addEventListener('click',menu);
+  $('#nuevo').addEventListener('click',nuevoCliente);
+  const hd=$('#hd');const fix=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');fix();if(window.ResizeObserver)new ResizeObserver(fix).observe(hd);
+  renderTabs();
+}
+function renderTabs(){
+  const T=tabs();
+  $('#tabs').innerHTML=T.map(t=>`<button data-k="${esc(t.k)}" class="${t.k===st.tab?'on':''}">${esc(t.t)}${st.counts[t.k]!=null?`<i>${st.counts[t.k]}</i>`:''}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.k;ls.set(K_TAB,st.tab);renderTabs();loadTab(true)}));
+  const on=$('#tabs .on');on&&on.scrollIntoView({inline:'center',block:'nearest'});
+  const e=CFG.etapas,c=st.counts;
+  const K=[[e.nuevo,'Por atender',(c[e.nuevo]||0)+(c[e.contactado]||0)],[e.agendada,'Agendadas',c[e.agendada]],[e.realizada,'Vinieron',c[e.realizada]],[e.apartado,CFG.apartado.nombre,c[e.apartado]],['ganado','Ganados',c.ganado]].filter(k=>k[0]);
+  $('#kpis').style.gridTemplateColumns=`repeat(${K.length},minmax(0,1fr))`;
+  $('#kpis').innerHTML=K.map(([k,t,v])=>`<div class="kpi ${st.tab===k?'on':''}"><b>${v??'–'}</b><span>${esc(t)}</span></div>`).join('');
+}
+const baseQuery=()=>({location_id:CFG.locationId,pipeline_id:CFG.pipelineId,assigned_to:CFG.soloMios&&YO?YO:undefined});
+async function loadCounts(){
+  await Promise.all(tabs().filter(t=>t.k!=='agenda').map(async t=>{
+    try{const r=await api('/opportunities/search',{query:{...baseQuery(),pipeline_stage_id:t.st,status:t.status,limit:1}});st.counts[t.k]=r.meta?.total??0}catch(e){}
+  }));
+  renderTabs();
+}
+async function loadTab(reset){
+  const tab=tabs().find(t=>t.k===st.tab);
+  if(tab.k==='agenda')return loadAgenda();
+  if(reset){st.items=[];st.page=1}
+  const L=$('#list');
+  if(reset)L.innerHTML=searchBox()+'<div class="empty"><span class="spin"></span></div>';
+  bindSearch();
+  try{
+    const r=await api('/opportunities/search',{query:{...baseQuery(),pipeline_stage_id:tab.st,status:tab.status,limit:50,page:st.page,q:st.q||undefined,order:'added_desc'}});
+    st.items=st.items.concat(r.opportunities||[]);st.total=r.meta?.total??st.items.length;
+    if(!st.q){st.counts[tab.k]=st.total;renderTabs()}
+    renderList();
+  }catch(e){L.innerHTML=searchBox()+`<div class="empty">No se pudo cargar: ${esc(e.message)}</div>`;bindSearch();if(e.status===401)salir('La llave ya no sirve. Pide una nueva.')}
+}
+function searchBox(){return`<div class="search"><input id="q" type="search" placeholder="Buscar nombre o teléfono" value="${esc(st.q)}" enterkeyhint="search"></div>`}
+function bindSearch(){const q=$('#q');if(!q||q.dataset.b)return;q.dataset.b=1;let h;q.addEventListener('input',()=>{clearTimeout(h);h=setTimeout(()=>{st.q=q.value.trim();loadTab(true).then(()=>{const n=$('#q');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}})},450)})}
+function renderList(){
+  const L=$('#list');const keys=new Set(CFG.productos.map(p=>p.k).concat(['apartado','venta-cerrada','no-vino','referido']));
+  const cards=st.items.map((o,i)=>{
+    const c=o.contact||{};const nom=c.name||o.name||'Sin nombre';const ph=c.phone||'';
+    const dias=(Date.now()-new Date(o.lastStageChangeAt||o.updatedAt))/864e5;
+    const tags=(c.tags||[]).filter(t=>keys.has(t));
+    return`<div class="card ${dias>3&&o.status==='open'?'vieja':''}"><h3>${esc(nom)}</h3>
+    <div class="meta">${esc(ph)} · ${o.status==='open'?'en esta etapa ':''}${esc(hace(o.lastStageChangeAt||o.updatedAt))}${o.source?' · '+esc(o.source):''}${o.monetaryValue?' · '+money(o.monetaryValue):''}</div>
+    ${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+    <div class="acts">${ph?`<a class="btn" href="${esc(waLink(ph))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(tel(ph))}">Llamar</a>`:'<span></span><span></span>'}
+    <button class="btn pri" data-i="${i}">Mover ▸</button></div></div>`}).join('');
+  L.innerHTML=searchBox()+(cards||`<div class="empty">${st.q?'Sin resultados.':'Nada en esta etapa.'}</div>`)+(st.items.length<st.total?`<button class="btn more" id="mas">Ver más (${st.total-st.items.length})</button>`:'');
+  bindSearch();
+  L.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>acciones(st.items[+b.dataset.i])));
+  const m=$('#mas');m&&m.addEventListener('click',()=>{st.page++;m.innerHTML='<span class="spin"></span>';loadTab(false)});
+}
+
+/* ---------- AGENDA ---------- */
+async function loadAgenda(){
+  const L=$('#list');L.innerHTML='<div class="empty"><span class="spin"></span></div>';
+  const ini=new Date();ini.setHours(0,0,0,0);ini.setDate(ini.getDate()-2);const fin=Date.now()+21*864e5;
+  try{
+    const r=await api('/calendars/events',{ver:'2021-04-15',query:{locationId:CFG.locationId,calendarId:CFG.calendarId,startTime:ini.getTime(),endTime:fin}});
+    const ev=(r.events||[]).filter(e=>!e.deleted).sort((a,b)=>new Date(a.startTime)-new Date(b.startTime));
+    st.events=ev;st.counts.agenda=ev.filter(e=>new Date(e.startTime)>=Date.now()-864e5&&!/cancel/.test(e.appointmentStatus||'')).length;renderTabs();
+    if(!ev.length){L.innerHTML=`<div class="empty">No hay ${esc(plural(CFG.cita.nombre).toLowerCase())} en las próximas 3 semanas.<br>Agenda desde la ficha del cliente con “Mover ▸”.</div>`;return}
+    let dia='';L.innerHTML=ev.map((e,i)=>{
+      const d=fmtFecha(e.startTime,{weekday:'long',day:'numeric',month:'long'});const dd=d.charAt(0).toUpperCase()+d.slice(1);const head=d!==dia?`<h3 style="font-size:15px;color:var(--pri);margin:14px 2px 8px">${esc(dd)}</h3>`:'';dia=d;
+      const s=e.appointmentStatus||'confirmed';const sTxt={confirmed:'Confirmada',new:'Nueva',showed:'Vino',noshow:'No vino',cancelled:'Cancelada'}[s]||s;
+      const titulo=(e.title||'').replace(new RegExp('^'+CFG.cita.nombre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[-–·]?\\s*','i'),'')||'Cliente';
+      return head+`<div class="card"><div class="ev"><div class="hora"><b>${esc(fmtFecha(e.startTime,{hour:'2-digit',minute:'2-digit',hour12:false}))}</b>hrs</div>
+      <div style="flex:1"><h3>${esc(titulo)}</h3><div class="meta"><span class="st ${esc(s)}">${esc(sTxt)}</span></div>
+      ${['showed','noshow','cancelled'].includes(s)?'':`<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn aq" data-v="${i}">Sí vino</button><button class="btn red" data-n="${i}">No vino</button></div>`}</div></div></div>`}).join('');
+    L.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>marcarVisita(st.events[+b.dataset.v],true)));
+    L.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>marcarVisita(st.events[+b.dataset.n],false)));
+  }catch(e){L.innerHTML=`<div class="empty">No se pudo cargar la agenda: ${esc(e.message)}</div>`}
+}
+async function oppDeContacto(cid){const r=await api('/opportunities/search',{query:{location_id:CFG.locationId,pipeline_id:CFG.pipelineId,contact_id:cid,status:'all',limit:5}});return(r.opportunities||[])[0]}
+async function marcarVisita(e,vino){
+  try{
+    await api('/calendars/events/appointments/'+e.id,{method:'PUT',ver:'2021-04-15',body:{appointmentStatus:vino?'showed':'noshow'}});
+    const o=e.contactId&&await oppDeContacto(e.contactId);
+    const dest=vino?CFG.etapas.realizada:(CFG.etapas.contactado||CFG.etapas.nuevo);
+    if(o&&dest)await mover(o,dest,'open');
+    if(e.contactId){if(!vino)await addTags(e.contactId,['no-vino']);await nota(e.contactId,(vino?'Vino a ':'NO vino a ')+CFG.cita.nombre.toLowerCase()+' del '+fmtFecha(e.startTime,{dateStyle:'medium',timeStyle:'short'})+(vino?'':'. Reagendar.'))}
+    toast(vino?'Listo: sí vino':'Marcado: no vino. Pásalo a reagendar');loadCounts();loadAgenda();
+  }catch(er){toast('No se guardó: '+er.message,true)}
+}
+
+/* ---------- ACCIONES ---------- */
+const mover=(o,stage,status,extra={})=>api('/opportunities/'+o.id,{method:'PUT',body:{pipelineId:CFG.pipelineId,pipelineStageId:stage,status,...extra}});
+const addTags=(cid,tags)=>api('/contacts/'+cid+'/tags',{method:'POST',body:{tags}});
+const nota=(cid,body)=>{const b={body:(CFG.prefijoNota||'[App]')+' '+body};return api('/contacts/'+cid+'/notes',{method:'POST',body:YO?{...b,userId:YO}:b}).catch(()=>api('/contacts/'+cid+'/notes',{method:'POST',body:b}))};
+
+function acciones(o){
+  const c=o.contact||{};const nom=c.name||o.name;const R=roleOf(o.pipelineStageId);
+  const desc={agendada:'Elegir día y hora'+(CFG.cita.lugar?' · '+CFG.cita.lugar:''),realizada:'Marca que sí vino',apartado:CFG.apartado.monto?'Con '+CFG.apartado.monto:'Elegir producto',ganado:'Elegir producto y cerrar'};
+  const items=STAGES.map((s,i)=>{const r=roleOf(s.id);return{k:'st:'+s.id,n:String(i+1),t:r==='agendada'&&CFG.calendarId?'Agendar '+CFG.cita.nombre.toLowerCase():s.name,s:desc[r]||'Mover a esta etapa',cur:s.id===o.pipelineStageId}});
+  items.push({k:'nota',n:'✎',t:'Agregar nota',s:'Lo que te dijo, cuándo regresa'},{k:'perdido',n:'✕',t:'No le interesa',s:'Se marca como perdido'});
+  if(o.status!=='open')items.unshift({k:'reabrir',n:'↺',t:'Reabrir',s:'Regresa a la lista activa'});
+  sheet(`<h2>${esc(nom)}</h2><div class="sub">${esc(c.phone||'')} · ¿Qué pasó con este cliente?${R?'':''}</div><div class="opts">${items.map(a=>`<button class="opt ${a.cur?'cur':''}" data-a="${esc(a.k)}"><span class="n">${esc(a.n)}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join('')}</div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>hacer(b.dataset.a,o)));
+}
+async function hacer(a,o){
+  const cid=o.contactId;
+  try{
+    if(a==='nota')return pedirNota(o);
+    if(a==='perdido')return perdido(o);
+    if(a==='reabrir'){await mover(o,o.pipelineStageId,'open');return done('Reabierto')}
+    const sid=a.slice(3);const r=roleOf(sid);
+    if(r==='agendada'&&CFG.calendarId)return agendar(o);
+    if(r==='apartado'||r==='ganado')return elegirTipo(o,r);
+    await mover(o,sid,'open');
+    if(r==='realizada'&&CFG.calendarId)await marcarCitaDe(cid,'showed');
+    done('Movido a '+stageName(sid));
+  }catch(e){toast('No se guardó: '+e.message,true)}
+}
+function done(m){cerrar();toast('✓ '+m);loadCounts();loadTab(true)}
+async function marcarCitaDe(cid,status){
+  try{const r=await api('/contacts/'+cid+'/appointments',{ver:'2021-04-15'});const ev=(r.events||[]).filter(e=>e.calendarId===CFG.calendarId&&!['showed','noshow','cancelled'].includes(e.appointmentStatus)).sort((a,b)=>new Date(b.startTime)-new Date(a.startTime));
+  if(ev[0])await api('/calendars/events/appointments/'+ev[0].id,{method:'PUT',ver:'2021-04-15',body:{appointmentStatus:status}})}catch(e){}
+}
+async function agendar(o){
+  const c=o.contact||{};
+  sheet(`<h2>Agendar ${esc(CFG.cita.nombre.toLowerCase())}</h2><div class="sub">${esc(c.name||o.name)}${CFG.cita.lugar?' · '+esc(CFG.cita.lugar):''}</div><div id="sl"><div class="empty"><span class="spin"></span></div></div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  try{
+    const ini=Date.now(),fin=ini+20*864e5;
+    const r=await api('/calendars/'+CFG.calendarId+'/free-slots',{ver:'2021-04-15',query:{startDate:ini,endDate:fin,timezone:CFG.tz}});
+    const slots=Object.entries(r).filter(([k,v])=>/^\d{4}-/.test(k)&&v&&v.slots).flatMap(([k,v])=>v.slots);
+    if(!slots.length){$('#sl').innerHTML='<div class="empty">No hay horarios libres en el calendario.</div>';return}
+    $('#sl').innerHTML='<div class="slots">'+slots.slice(0,16).map((s,i)=>`<button class="slot" data-s="${i}">${esc(fmtFecha(s,{weekday:'short',day:'numeric',month:'short'}))}<small>${esc(fmtFecha(s,{hour:'numeric',minute:'2-digit'}))}</small></button>`).join('')+'</div>';
+    $('#sl').querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',async()=>{
+      const s=slots[+b.dataset.s];b.innerHTML='<span class="spin"></span>';
+      try{
+        const end=new Date(new Date(s).getTime()+(CFG.cita.horas||1)*36e5).toISOString();
+        await api('/calendars/events/appointments',{method:'POST',ver:'2021-04-15',body:{calendarId:CFG.calendarId,locationId:CFG.locationId,contactId:o.contactId,startTime:s,endTime:end,title:CFG.cita.nombre+' - '+(c.name||o.name||'Cliente'),appointmentStatus:'confirmed',address:CFG.cita.lugar||undefined,assignedUserId:YO||undefined,ignoreDateRange:true}});
+        await mover(o,CFG.etapas.agendada,'open');
+        done('Agendado: '+fmtFecha(s,{weekday:'long',day:'numeric',hour:'numeric',minute:'2-digit'}));
+      }catch(e){toast('No se agendó: '+e.message,true);b.textContent='Reintentar'}
+    }));
+  }catch(e){$('#sl').innerHTML=`<div class="empty">No se pudieron leer horarios: ${esc(e.message)}</div>`}
+}
+function elegirTipo(o,paso){
+  const ap=paso==='apartado';
+  sheet(`<h2>${ap?esc(CFG.apartado.nombre)+(CFG.apartado.monto?' · '+esc(CFG.apartado.monto):''):'Venta cerrada'}</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · ¿Qué compró?</div>
+  <div class="opts">${CFG.productos.map((p,i)=>`<button class="opt" data-t="${i}"><span class="n">$</span><span><b>${esc(p.txt)}</b>${p.precio?`<small>${money(p.precio)}</small>`:''}</span></button>`).join('')}</div>
+  <label for="det">Detalle (opcional)</label><input class="in" id="det" placeholder="Ej. folio, modelo, número de lote">
+  <div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',async()=>{
+    const p=CFG.productos[+b.dataset.t];const det=$('#det').value.trim();b.querySelector('.n').innerHTML='<span class="spin"></span>';
+    const extra=p.precio?{monetaryValue:p.precio}:{};
+    try{
+      if(ap){await mover(o,CFG.etapas.apartado,'open',extra);await addTags(o.contactId,['apartado',p.k]);await nota(o.contactId,CFG.apartado.nombre.toUpperCase()+(CFG.apartado.monto?' '+CFG.apartado.monto:'')+' · '+p.txt+(det?' · '+det:''));done(CFG.apartado.nombre+' registrado')}
+      else{await mover(o,CFG.etapas.ganado,'won',extra);await addTags(o.contactId,['venta-cerrada',p.k]);await nota(o.contactId,'VENTA CERRADA · '+p.txt+(det?' · '+det:''));done('¡Venta registrada!')}
+    }catch(e){toast('No se guardó: '+e.message,true)}
+  }));
+}
+function pedirNota(o){
+  sheet(`<h2>Nota</h2><div class="sub">${esc((o.contact||{}).name||o.name)}</div><textarea class="in" id="nt" placeholder="Ej. Quiere venir el sábado con su esposa"></textarea><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#ok').addEventListener('click',async()=>{const v=$('#nt').value.trim();if(!v)return;try{await nota(o.contactId,v);cerrar();toast('✓ Nota guardada')}catch(e){toast('No se guardó: '+e.message,true)}});
+}
+function perdido(o){
+  const R=CFG.motivos.length?CFG.motivos:['Otro'];
+  sheet(`<h2>¿Por qué no le interesa?</h2><div class="sub">${esc((o.contact||{}).name||o.name)}</div><div class="opts">${R.map((r,i)=>`<button class="opt" data-r="${i}"><span class="n">✕</span><span><b>${esc(r)}</b></span></button>`).join('')}</div><div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',async()=>{try{await mover(o,o.pipelineStageId,'lost');await nota(o.contactId,'Perdido: '+R[+b.dataset.r]);done('Marcado como perdido')}catch(e){toast('No se guardó: '+e.message,true)}}));
+}
+function nuevoCliente(){
+  sheet(`<h2>Cliente nuevo</h2><div class="sub">Referido, visita directa o llamada</div>
+  <label for="nn">Nombre</label><input class="in" id="nn" autocomplete="off">
+  <label for="np">Teléfono (10 dígitos)</label><input class="in" id="np" inputmode="tel" autocomplete="off">
+  <label for="ns">¿De dónde viene?</label><select class="in" id="ns">${CFG.fuentes.map(f=>`<option>${esc(f)}</option>`).join('')}</select>
+  <div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#ok').addEventListener('click',async()=>{
+    const n=$('#nn').value.trim();let p=tel($('#np').value);const s=$('#ns').value;if(!n||p.length<10){toast('Pon nombre y teléfono',true);return}
+    if(p.length===10)p='+52'+p;else p='+'+p;
+    $('#ok').innerHTML='<span class="spin"></span>';
+    const etapa=CFG.etapas.contactado||CFG.etapas.nuevo;
+    try{
+      const r=await api('/contacts/upsert',{method:'POST',body:{locationId:CFG.locationId,firstName:n,phone:p,source:'App - '+s,assignedTo:YO||undefined,tags:['app-cierres',s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'-')]}});
+      const cid=r.contact?.id;
+      const ex=await oppDeContacto(cid);
+      if(!ex)await api('/opportunities/',{method:'POST',body:{pipelineId:CFG.pipelineId,locationId:CFG.locationId,name:n+' - '+s,pipelineStageId:etapa,status:'open',contactId:cid,assignedTo:YO||undefined}});
+      st.tab=etapa;done(ex?'Ya existía: lo dejé como estaba':'Cliente agregado en '+stageName(etapa));
+    }catch(e){toast('No se guardó: '+e.message,true);$('#ok').textContent='Guardar'}
+  });
+}
+function menu(){
+  sheet(`<h2>Menú</h2><div class="sub">${esc(CFG.marca.app)} · todo se guarda en tu CRM</div><div class="opts">
+  <button class="opt" id="m1"><span class="n">⟳</span><span><b>Actualizar todo</b></span></button>
+  <button class="opt" id="m3"><span class="n">▦</span><span><b>Dar acceso a otro celular</b><small>Muestra un código QR para escanear con la cámara</small></span></button>
+  ${SERVER_CFG||DEMO?'':'<button class="opt" id="m4"><span class="n">⚙</span><span><b>Configuración</b><small>Marca, embudo, etapas, calendario, productos</small></span></button>'}
+  ${DEMO?'<button class="opt" id="m5"><span class="n">↩</span><span><b>Salir del demo</b></span></button>':'<button class="opt" id="m2"><span class="n">⎋</span><span><b>Cerrar sesión en este teléfono</b><small>Borra la llave de este cel</small></span></button>'}</div>
+  <div class="row"><button class="btn" id="x">Cerrar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#m1').addEventListener('click',()=>{cerrar();loadCounts();loadTab(true)});
+  $('#m2')&&$('#m2').addEventListener('click',()=>{cerrar();salir()});
+  $('#m3').addEventListener('click',qrAcceso);
+  $('#m4')&&$('#m4').addEventListener('click',()=>{cerrar();asistente()});
+  $('#m5')&&$('#m5').addEventListener('click',()=>{cerrar();location.href=location.pathname});
+}
+function qrAcceso(){
+  if(DEMO){sheet(`<h2>Dar acceso a otro celular</h2><div class="sub">En la versión real aquí aparece un código QR. El vendedor lo escanea con la cámara y entra solo, sin copiar llaves ni configurar nada.</div><div style="display:grid;place-items:center;padding:20px;font-size:90px;color:var(--pri)">▦</div><div class="row"><button class="btn" id="x">Cerrar</button></div>`);$('#x').addEventListener('click',cerrar);return}
+  const payload=SERVER_CFG?{t:token}:{t:token,c:CFG};
+  const url=location.origin+location.pathname+'#a='+b64e(payload);
+  sheet(`<h2>Dar acceso a otro celular</h2><div class="sub">Abre la cámara del otro cel y apunta a este código. Entra solo, sin copiar nada.</div><div id="qr" style="display:grid;place-items:center;padding:10px;background:#fff"></div><p style="font-size:13px;color:var(--rojo)">Este código ES la llave: muéstralo solo a tu equipo. No le tomes foto ni lo mandes a grupos.</p><div class="row"><button class="btn" id="x">Cerrar</button></div>`);
+  $('#x').addEventListener('click',()=>{$('#qr').innerHTML='';cerrar()});
+  const go=()=>new QRCode($('#qr'),{text:url,width:280,height:280,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L});
+  if(window.QRCode)go();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;sc.onerror=()=>{$('#qr').textContent='No cargó el QR. Revisa tu internet.'};document.head.appendChild(sc)}
+}
+function salir(msg){ls.del(K_TOK);ls.del(K_YO);YO='';token=null;renderLogin(msg)}
+
+/* ---------- INICIO ---------- */
+(async function init(){
+  /* acceso por QR: #a=base64({t:llave,c:config}) */
+  const mh=location.hash.match(/^#a=([\w-]+)/);
+  if(mh){try{const p=b64d(mh[1]);if(p.t){token=p.t;ls.set(K_TOK,p.t)}if(p.c)ls.set(K_CFG,JSON.stringify(p.c))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+  if(DEMO)return iniciarDemo(Object.keys(GIROS).includes((location.search.match(/giro=(\w+)/)||[])[1])?(location.search.match(/giro=(\w+)/)||[])[1]:'inmo');
+  let server=null;
+  try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok)server=await r.json()}catch(e){}
+  if(server&&server.locationId){SERVER_CFG=true;CFG=merge(server)}
+  else{let loc=null;try{loc=JSON.parse(ls.get(K_CFG)||'null')}catch(e){}CFG=merge(loc||(server||{}))}
+  aplicarMarca();
+  if(!token)return renderLogin();
+  if(!CFG.locationId)return renderLogin();
+  if(!CFG.pipelineId||!CFG.etapas.nuevo)return asistente();
+  cargarYEntrar();
+})();
+}
+</script>
+</body>
+</html>
