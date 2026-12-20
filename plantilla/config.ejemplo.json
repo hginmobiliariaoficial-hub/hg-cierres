@@ -1,5 +1,5 @@
 {
-  "marca": {"nombre": "Nombre de la empresa", "app": "Cierres", "logo": "logo.png", "color": "#1e3a8a", "acento": "#14b8a6"},
+  "marca": {"nombre": "Nombre de la empresa", "app": "Cierres", "logo": "logo.png", "color": "#0B1030", "acento": "#22D3EE"},
   "tz": "America/Mazatlan",
   "locationId": "ID_DE_LA_SUBCUENTA",
   "pipelineId": "ID_DEL_EMBUDO",
