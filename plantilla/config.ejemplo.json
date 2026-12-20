@@ -1,0 +1,15 @@
+{
+  "marca": {"nombre": "Nombre de la empresa", "app": "Cierres", "logo": "logo.png", "color": "#1e3a8a", "acento": "#14b8a6"},
+  "tz": "America/Mazatlan",
+  "locationId": "ID_DE_LA_SUBCUENTA",
+  "pipelineId": "ID_DEL_EMBUDO",
+  "calendarId": "ID_DEL_CALENDARIO",
+  "etapas": {"nuevo": "ID_ETAPA", "contactado": "ID_ETAPA", "agendada": "ID_ETAPA", "realizada": "ID_ETAPA", "apartado": "ID_ETAPA", "ganado": "ID_ETAPA"},
+  "cita": {"nombre": "Cita", "lugar": "Oficina", "horas": 1},
+  "apartado": {"nombre": "Apartado", "monto": ""},
+  "productos": [{"k": "producto-1", "txt": "Producto 1", "precio": 10000}],
+  "motivos": ["No le alcanza", "Ya compró en otro lado", "No contesta", "Otro"],
+  "fuentes": ["Referido", "Llegó al local", "Llamada", "Facebook", "Otro"],
+  "soloMios": false,
+  "prefijoNota": "[App]"
+}
