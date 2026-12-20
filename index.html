@@ -115,6 +115,7 @@ const TIPO_TXT={contado:'Contado $34,997',credito:'Crédito $997 a la quincena (
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=null;try{token=localStorage.getItem('hg_tok')}catch(e){}
+if(/^#k=pit-/.test(location.hash)){token=decodeURIComponent(location.hash.slice(3));try{localStorage.setItem('hg_tok',token)}catch(e){}history.replaceState(null,'',location.pathname)}
 const st={tab:'nuevo',q:'',items:[],page:1,total:0,counts:{},loading:false,events:[]};
 try{const t=localStorage.getItem('hg_tab');if(t&&TABS.some(x=>x.k===t))st.tab=t}catch(e){}
 
@@ -363,11 +364,20 @@ function nuevoCliente(){
 function menu(){
   sheet(`<h2>Menú</h2><div class="sub">HG Cierres · todo se guarda en GoHighLevel</div><div class="opts">
   <button class="opt" id="m1"><span class="n">⟳</span><span><b>Actualizar todo</b></span></button>
+  <button class="opt" id="m3"><span class="n">▦</span><span><b>Dar acceso a otro celular</b><small>Muestra un código QR para escanear con la cámara</small></span></button>
   <button class="opt" id="m2"><span class="n">⎋</span><span><b>Cerrar sesión en este teléfono</b><small>Borra la llave de este cel</small></span></button></div>
   <div class="row"><button class="btn" id="x">Cerrar</button></div>`);
   $('#x').addEventListener('click',cerrar);
   $('#m1').addEventListener('click',()=>{cerrar();loadCounts();loadTab(true)});
   $('#m2').addEventListener('click',()=>{cerrar();salir()});
+  $('#m3').addEventListener('click',qrAcceso);
+}
+function qrAcceso(){
+  const url=location.origin+location.pathname+'#k='+encodeURIComponent(token);
+  sheet(`<h2>Dar acceso a otro celular</h2><div class="sub">Abre la cámara del otro cel y apunta a este código. Entra solo, sin copiar nada.</div><div id="qr" style="display:grid;place-items:center;padding:10px;background:#fff"></div><p style="font-size:13px;color:var(--rojo)">Este código ES la llave: muéstralo solo a Luis o a ti. No le tomes foto ni lo mandes a grupos.</p><div class="row"><button class="btn" id="x">Cerrar</button></div>`);
+  $('#x').addEventListener('click',()=>{$('#qr').innerHTML='';cerrar()});
+  const go=()=>new QRCode($('#qr'),{text:url,width:260,height:260,colorDark:'#003399',colorLight:'#ffffff'});
+  if(window.QRCode)go();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;sc.onerror=()=>{$('#qr').textContent='No cargó el QR. Revisa tu internet.'};document.head.appendChild(sc)}
 }
 function salir(msg){try{localStorage.removeItem('hg_tok')}catch(e){}token=null;renderLogin(msg)}
 
