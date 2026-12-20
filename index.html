@@ -140,13 +140,18 @@ function renderLogin(msg){
   <p>App de Luis para mover clientes de Campestre Las Palomas. Todo lo que hagas aquí se guarda directo en GoHighLevel.</p>
   <label for="tok">Llave de acceso (te la da Humberto)</label>
   <input class="in" id="tok" type="password" autocomplete="off" placeholder="pit-...">
-  ${msg?`<p style="color:var(--rojo)">${esc(msg)}</p>`:''}
+  ${msg?`<p style="color:var(--rojo);white-space:pre-line">${esc(msg)}</p>`:''}
   <div class="row"><button class="btn pri" id="entrar">Entrar</button></div>
   <p style="font-size:12px">La llave se guarda solo en este teléfono. Si pierdes el teléfono, avisa a Humberto para que la cambie.</p></div>`;
   $('#entrar').addEventListener('click',async()=>{
-    const v=$('#tok').value.trim();if(!v)return;token=v;$('#entrar').innerHTML='<span class="spin"></span>';
-    try{await api('/opportunities/pipelines',{query:{locationId:LOC}});try{localStorage.setItem('hg_tok',v)}catch(e){}start()}
-    catch(e){token=null;renderLogin(e.status===401||e.status===403?'Esa llave no sirve o no tiene permisos. Revisa con Humberto.':'No se pudo conectar: '+e.message)}
+    const v=$('#tok').value.replace(/^\s*bearer\s+/i,'').replace(/\s+/g,'');if(!v)return;token=v;$('#entrar').innerHTML='<span class="spin"></span>';
+    const P=[['Oportunidades','/opportunities/pipelines',{locationId:LOC}],['Contactos','/contacts/',{locationId:LOC,limit:1}],['Calendario','/calendars/'+CAL+'/free-slots',{startDate:Date.now(),endDate:Date.now()+864e5,timezone:TZ},'2021-04-15']];
+    const res=[];for(const[n,path,q,ver]of P){try{await api(path,{query:q,ver});res.push([n,true])}catch(e){res.push([n,false,e.status,e.message])}}
+    if(res.every(r=>r[1])){try{localStorage.setItem('hg_tok',v)}catch(e){}start();return}
+    token=null;
+    const all401=res.every(r=>!r[1]&&r[2]===401);
+    let m=all401?'La llave no es válida: revisa que la copiaste completa (empieza con "pit-") y que la creaste DENTRO de la subcuenta HG Inmobiliaria, no en la agencia.':'A la llave le faltan permisos: '+res.filter(r=>!r[1]).map(r=>r[0]).join(', ')+'. Edítala en GHL y agrégalos.';
+    renderLogin(m+'\nDetalle: '+res.map(r=>r[0]+' '+(r[1]?'✓':'✗ '+(r[2]||'')+' '+(r[3]||''))).join(' · ')+' · largo '+v.length+(v.startsWith('pit-')?'':' · no empieza con pit-'));
   });
 }
 
