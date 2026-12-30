@@ -51,6 +51,8 @@ main{padding:12px 12px 110px;max-width:720px;margin:0 auto}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .more{width:100%;margin-top:6px}
 .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);height:56px;padding:0 20px;border-radius:28px;border:0;background:var(--aqua);color:var(--azul);font:700 16px Outfit;box-shadow:0 6px 18px rgba(0,51,153,.3);z-index:6}
+.fab.mic{right:auto;left:16px;background:var(--azul);color:#fff}
+.vz{background:#effcfe;border:1px solid var(--aqua);border-radius:12px;padding:12px;min-height:46px;color:var(--azul);font-weight:600}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,15,40,.5);display:none;z-index:10}
 .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto;z-index:11;transform:translateY(105%);transition:transform .2s}
 .open .sheet-bg{display:block}.open .sheet{transform:none}
@@ -162,10 +164,11 @@ function renderShell(){
   <button class="icon" id="ref" aria-label="Actualizar">⟳</button><button class="icon" id="menu" aria-label="Menú">☰</button></div>
   <div class="kpis" id="kpis"></div></header>
   <nav id="tabs"></nav><main id="list"></main>
-  <button class="fab" id="nuevo">+ Cliente</button>`;
+  <button class="fab mic" id="voz" aria-label="Mover por voz">🎤 Voz</button><button class="fab" id="nuevo">+ Cliente</button>`;
   $('#ref').addEventListener('click',()=>{loadCounts();loadTab(true)});
   $('#menu').addEventListener('click',menu);
   $('#nuevo').addEventListener('click',nuevoCliente);
+  $('#voz').addEventListener('click',voz);
   const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('#hd').offsetHeight+'px'));ro.observe($('#hd'));
   renderTabs();
 }
@@ -366,6 +369,121 @@ function nuevoCliente(){
     }catch(e){toast('No se guardó: '+e.message,true);$('#ok').textContent='Guardar'}
   });
 }
+
+// ---------- Comando de voz ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const NUM={una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12};
+const DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const ACC=[
+ ['perdido',/(no le interesa|ya no (le )?interesa|ya no quiere|perdido|descart)/],
+ ['ganado',/(cierre|cerrar|cerro|cierralo|venta|vendid|vendi|compro|firmo|ganad)/],
+ ['apartado',/(aparto|apartado|apartar|aparta)/],
+ ['realizada',/(ya vino|vino a|si vino|ya visito|visito|visita realizada|ya fue al|llego al recorrido)/],
+ ['agendar',/(agend|cita|recorrido|visita)/],
+ ['contactado',/(contactad|contacte|ya hable|platique|ya le llame|ya le escribi)/],
+ ['nuevo',/(lead nuevo|a nuevos?\b|regresalo a nuevo)/],
+ ['nota',/\bnota\b/]
+];
+const ACC_TXT={nuevo:'Regresar a Nuevos',contactado:'Pasar a Contactado',agendar:'Agendar recorrido',realizada:'Ya vino a la visita',apartado:'Apartó ($5,000)',ganado:'Venta cerrada',perdido:'No le interesa (perdido)',nota:'Agregar nota'};
+function hoyTZ(off=0){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(Date.now()+off*864e5))}
+function diaTZ(d){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d))}
+function horaTZ(d){return +new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hour12:false}).format(new Date(d))%24}
+function entender(txt){
+  const t=norm(txt);const r={txt};
+  // teléfono (10 dígitos aunque venga con espacios o guiones)
+  const dig=t.replace(/(\d)[\s.-]+(?=\d)/g,'$1').match(/\d{7,13}/);if(dig){let d=dig[0];if(d.length>10&&/^(52|1)/.test(d))d=d.replace(/^(521|52|1)/,'');r.tel=d.length>10?d.slice(0,10):d;r.telAlt=d.length>10?d.slice(-10):null}
+  let pos=t.length;
+  for(const[k,re]of ACC){const m=t.match(re);if(m){r.acc=k;pos=m.index;break}}
+  if(/contado/.test(t))r.tipo='contado';else if(/(credito|quincena|plazos)/.test(t))r.tipo='credito';else if(/(paquete|dos lotes|2 lotes)/.test(t))r.tipo='paquete';
+  if(r.acc==='nota'){const m=txt.match(/nota[:,]?\s*(.*)$/i);r.nota=m?m[1].trim():''}
+  if(r.acc==='agendar'){
+    if(/pasado manana/.test(t))r.dia=hoyTZ(2);else if(/manana/.test(t)&&!/(de|en) la manana/.test(t))r.dia=hoyTZ(1);else if(/\bhoy\b/.test(t))r.dia=hoyTZ(0);
+    else{const i=DIAS.findIndex(d=>new RegExp('\\b'+d+'\\b').test(t));if(i>=0){const w=new Date(hoyTZ(0)+'T12:00:00Z').getUTCDay();let a=(i-w+7)%7;if(a===0)a=7;r.dia=hoyTZ(a)}}
+    const h=t.match(/a la[s]? (\d{1,2}|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)/);
+    if(h){let n=NUM[h[1]]||+h[1];if(n<8)n+=12;r.hora=n}
+  }
+  // nombre: lo que va antes de la acción, sin muletillas ni números
+  let n=txt.slice(0,pos>=0?pos:txt.length);
+  n=norm(n).replace(/\d[\d\s.-]*/g,' ').replace(/\b(mueve|mover|pasa|pasalo|pasala|pon|ponle|ponlo|marca|marcalo|cliente|el|la|al|a|de|del|que|ya|se|le|lo|numero|telefono|cel|celular|con|para|y|por favor|porfa)\b/g,' ').replace(/[,.;:]/g,' ').replace(/\s+/g,' ').trim();
+  r.nombre=n;
+  return r;
+}
+async function buscarClientes(r){
+  const vistos=new Map();
+  for(const n of [r.tel,r.telAlt].filter(x=>x&&x.length===10)){try{const d=await api('/contacts/search/duplicate',{query:{locationId:LOC,number:'+52'+n}});if(d.contact){const o=await api('/opportunities/search',{query:{location_id:LOC,pipeline_id:PIPE,contact_id:d.contact.id,status:'all',limit:3}});(o.opportunities||[]).forEach(x=>vistos.set(x.id,x))}}catch(e){}}
+  const qs=[];if(r.tel)qs.push(r.tel);if(r.telAlt)qs.push(r.telAlt);if(r.nombre)qs.push(r.nombre);if(r.nombre&&r.nombre.includes(' '))qs.push(r.nombre.split(' ')[0]);
+  for(const q of qs){
+    try{const x=await api('/opportunities/search',{query:{location_id:LOC,pipeline_id:PIPE,status:'open',limit:8,q}});(x.opportunities||[]).forEach(o=>vistos.has(o.id)||vistos.set(o.id,o))}catch(e){}
+    if(vistos.size&&(q===r.tel||q===r.telAlt))break;
+  }
+  return[...vistos.values()].slice(0,6);
+}
+const ETAPA_TXT={[S.nuevo]:'Nuevo',[S.contactado]:'Contactado',[S.agendada]:'Visita agendada',[S.realizada]:'Ya visitó',[S.apartado]:'Apartó',[S.ganado]:'Vendido'};
+function voz(){
+  if(!SR){toast('Este navegador no tiene dictado. Abre la app en Chrome.',true);return}
+  const rec=new SR();rec.lang='es-MX';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  sheet(`<h2>🎤 Te escucho…</h2><div class="sub">Di el nombre o el teléfono del cliente y qué pasó. Ej. "Juan Pérez, agendar el sábado a las 10" · "669 123 45 67 apartó a crédito" · "María López venta de contado" · "Pedro no le interesa"</div><div id="vz" class="vz">…</div><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="vstop">Listo</button></div>`);
+  let final='';let fin=false;
+  $('#x').addEventListener('click',()=>{fin=true;try{rec.abort()}catch(e){}cerrar()});
+  $('#vstop').addEventListener('click',()=>{try{rec.stop()}catch(e){}});
+  rec.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;final=s;const v=$('#vz');v&&(v.textContent=s)};
+  rec.onerror=e=>{if(fin)return;fin=true;toast(e.error==='not-allowed'?'Dale permiso al micrófono en Chrome':'No te escuché bien, intenta otra vez',true);cerrar()};
+  rec.onend=()=>{if(fin)return;fin=true;if(!final.trim()){toast('No te escuché, intenta otra vez',true);cerrar();return}confirmarVoz(final)};
+  try{rec.start()}catch(e){toast('No se pudo abrir el micrófono',true);cerrar()}
+}
+async function confirmarVoz(txt){
+  const r=entender(txt);
+  sheet(`<h2>¿Esto es lo que quieres?</h2><div class="sub">Escuché: "${esc(txt)}"</div><div class="empty"><span class="spin"></span></div>`);
+  if(!r.acc){sheet(`<h2>No entendí qué hacer</h2><div class="sub">Escuché: "${esc(txt)}"</div><p>Di el cliente (nombre o teléfono) y una de estas: contactado, agendar, ya vino, apartó, venta o cierre, no le interesa, nota o nuevo.</p><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="otra">🎤 Otra vez</button></div>`);$('#x').addEventListener('click',cerrar);$('#otra').addEventListener('click',voz);return}
+  const ops=(r.nombre||r.tel)?await buscarClientes(r):[];
+  if(!ops.length){sheet(`<h2>No encontré al cliente</h2><div class="sub">Escuché: "${esc(txt)}"</div><p>Busqué ${esc([r.nombre,r.tel].filter(Boolean).join(' / ')||'(sin nombre)')} y no hay nadie abierto con ese nombre o teléfono.</p><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="otra">🎤 Otra vez</button></div>`);$('#x').addEventListener('click',cerrar);$('#otra').addEventListener('click',voz);return}
+  let slot=null;
+  if(r.acc==='agendar'&&(r.dia||r.hora)){
+    try{const ini=Date.now(),x=await api('/calendars/'+CAL+'/free-slots',{ver:'2021-04-15',query:{startDate:ini,endDate:ini+30*864e5,timezone:TZ}});
+      const sl=Object.entries(x).filter(([k,v])=>/^\d{4}-/.test(k)&&v&&v.slots).flatMap(([k,v])=>v.slots);
+      slot=sl.find(s=>(!r.dia||diaTZ(s)===r.dia)&&(!r.hora||horaTZ(s)===r.hora))||null;
+      if(r.dia&&!r.hora&&slot)slot=null; // solo día: que elija la hora
+    }catch(e){}
+  }
+  let acc=r.acc;
+  const accBtns=r.acc==='cierre'?`<label>¿Cierre de qué?</label><div class="opts"><button class="opt" data-ac="apartado"><span class="n">4</span><span><b>Apartó ($5,000)</b></span></button><button class="opt" data-ac="ganado"><span class="n">5</span><span><b>Venta cerrada</b></span></button></div>`:'';
+  const necesitaTipo=()=>(acc==='apartado'||acc==='ganado');
+  const tipoBtns=`<div id="tipos" style="display:${necesitaTipo()?'block':'none'}"><label>¿Cómo compró?</label><div class="opts">${Object.keys(TIPO_TXT).map(k=>`<button class="opt ${r.tipo===k?'cur':''}" data-t="${k}"><span class="n">$</span><span><b>${TIPO_TXT[k]}</b></span></button>`).join('')}</div></div>`;
+  let que=ACC_TXT[acc]||'';
+  if(acc==='agendar')que+=slot?': '+fmtFecha(slot,{weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):(r.dia||r.hora?' (ese horario no está libre: eliges en la lista)':' (eliges el horario en la lista)');
+  if(acc==='nota')que+=r.nota?': "'+r.nota+'"':'';
+  let sel=0;
+  sheet(`<h2>¿Esto es lo que quieres?</h2><div class="sub">Escuché: "${esc(txt)}"</div>
+  <label>Cliente${ops.length>1?' (toca el correcto)':''}</label><div class="opts">${ops.map((o,i)=>`<button class="opt ${i===0?'cur':''}" data-o="${i}"><span class="n">${i===0?'✓':''}</span><span><b>${esc((o.contact||{}).name||o.name)}</b><small>${esc((o.contact||{}).phone||'sin teléfono')} · ${esc(ETAPA_TXT[o.pipelineStageId]||'')}</small></span></button>`).join('')}</div>
+  <label>Qué voy a hacer</label><div class="vz" id="que">${esc(que||'Elige abajo')}</div>${accBtns}${tipoBtns}
+  <div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Confirmar y guardar</button></div>`);
+  $('#x').addEventListener('click',cerrar);
+  $('#sheet').querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.o;$('#sheet').querySelectorAll('[data-o]').forEach((y,i)=>{y.classList.toggle('cur',i===sel);y.querySelector('.n').textContent=i===sel?'✓':''})}));
+  $('#sheet').querySelectorAll('[data-ac]').forEach(b=>b.addEventListener('click',()=>{acc=b.dataset.ac;$('#sheet').querySelectorAll('[data-ac]').forEach(y=>y.classList.toggle('cur',y===b));$('#que').textContent=ACC_TXT[acc];$('#tipos').style.display='block'}));
+  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{r.tipo=b.dataset.t;$('#sheet').querySelectorAll('[data-t]').forEach(y=>y.classList.toggle('cur',y===b))}));
+  $('#ok').addEventListener('click',async()=>{
+    if(!acc){toast('Elige Apartó o Venta',true);return}
+    if(necesitaTipo()&&!r.tipo){toast('Elige cómo compró',true);return}
+    const o=ops[sel];const cid=o.contactId;const nom=(o.contact||{}).name||o.name;
+    $('#ok').innerHTML='<span class="spin"></span>';
+    try{
+      if(acc==='nuevo'){await mover(o,S.nuevo,'open');done(nom+': regresado a Nuevos')}
+      else if(acc==='contactado'){await mover(o,S.contactado,'open');done(nom+': Contactado')}
+      else if(acc==='realizada'){await mover(o,S.realizada,'open');await marcarCitaDe(cid,'showed');done(nom+': visita realizada')}
+      else if(acc==='agendar'){
+        if(!slot)return agendar(o);
+        const end=new Date(new Date(slot).getTime()+2*36e5).toISOString();
+        await api('/calendars/events/appointments',{method:'POST',ver:'2021-04-15',body:{calendarId:CAL,locationId:LOC,contactId:cid,startTime:slot,endTime:end,title:'Recorrido Las Palomas - '+(nom||'Cliente'),appointmentStatus:'confirmed',address:'Coppel Villa Unión',ignoreDateRange:true}});
+        await mover(o,S.agendada,'open');done(nom+': recorrido '+fmtFecha(slot,{weekday:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))}
+      else if(acc==='apartado'){const t=r.tipo;await mover(o,S.apartado,'open',{monetaryValue:PRECIO[t]});await addTags(cid,['apartado',t]);await nota(cid,'APARTÓ $5,000 · '+TIPO_TXT[t]+' (por voz)');done(nom+': apartado registrado')}
+      else if(acc==='ganado'){const t=r.tipo;await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(cid,['venta-cerrada',t]);await nota(cid,'VENTA CERRADA · '+TIPO_TXT[t]+' (por voz)');done(nom+': ¡venta registrada!')}
+      else if(acc==='perdido')return perdido(o);
+      else if(acc==='nota'){if(!r.nota)return pedirNota(o);await nota(cid,r.nota);cerrar();toast('✓ Nota guardada a '+nom)}
+    }catch(e){toast('No se guardó: '+e.message,true);$('#ok').textContent='Confirmar y guardar'}
+  });
+}
+window.__entender=entender;
 
 function menu(){
   sheet(`<h2>Menú</h2><div class="sub">HG Cierres · todo se guarda en GoHighLevel</div><div class="opts">
