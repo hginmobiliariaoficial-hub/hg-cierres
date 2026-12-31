@@ -318,19 +318,35 @@ async function agendar(o){
   }catch(e){$('#sl').innerHTML=`<div class="empty">No se pudieron leer horarios: ${esc(e.message)}</div>`}
 }
 
-function elegirTipo(o,paso){
-  sheet(`<h2>${paso==='apartado'?'Apartó con $5,000':'Venta cerrada'}</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · ¿Cómo compró?</div>
-  <div class="opts">${Object.keys(TIPO_TXT).map(k=>`<button class="opt" data-t="${k}"><span class="n">$</span><span><b>${TIPO_TXT[k]}</b></span></button>`).join('')}</div>
-  <label for="lote">Manzana y lote (opcional)</label><input class="in" id="lote" placeholder="Ej. Mz 4 Lote 12">
-  <div class="row"><button class="btn" id="x">Cancelar</button></div>`);
+// Línea que lee el Sistema administrativo para registrar la venta con lote, dinero recibido y fecha de pago.
+const datosVenta=d=>'\n[HG-VENTA]'+JSON.stringify(d);
+function elegirTipo(o,paso,tipo){
+  let t=tipo||'';const ap=paso==='apartado';
+  sheet(`<h2>${ap?'Apartó':'Venta cerrada'}</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · ¿Cómo compró?</div>
+  <div class="opts">${Object.keys(TIPO_TXT).map(k=>`<button class="opt ${t===k?'cur':''}" data-t="${k}"><span class="n">$</span><span><b>${TIPO_TXT[k]}</b></span></button>`).join('')}</div>
+  <label for="lote">Manzana y lote</label><input class="in" id="lote" placeholder="Ej. Mz 4 Lote 12" maxlength="60">
+  <label for="rec">Dinero que te dio hoy</label><input class="in" id="rec" inputmode="numeric" placeholder="${ap?'Ej. 5000 o 2500':'Ej. 34997'}">
+  <label for="forma">Cómo pagó</label><select class="in" id="forma"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option>Tarjeta</option><option>Envío EE.UU.</option></select>
+  <div id="f1b" style="display:${t==='credito'?'block':'none'}"><label for="f1">Fecha de su primera quincena</label><input class="in" type="date" id="f1"></div>
+  <div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
   $('#x').addEventListener('click',cerrar);
-  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',async()=>{
-    const t=b.dataset.t;const lote=$('#lote').value.trim();b.querySelector('.n').innerHTML='<span class="spin"></span>';
+  $('#sheet').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{t=b.dataset.t;$('#sheet').querySelectorAll('[data-t]').forEach(y=>y.classList.toggle('cur',y===b));$('#f1b').style.display=t==='credito'?'block':'none'}));
+  let avisado=false;
+  $('#ok').addEventListener('click',async()=>{
+    if(!t){toast('Elige cómo compró',true);return}
+    const lote=$('#lote').value.replace(/[{}]/g,'').trim(),rec=+$('#rec').value.replace(/[^\d.]/g,'')||0,f1=t==='credito'?$('#f1').value:'';
+    const falta=[!lote&&'el lote',!rec&&'el dinero recibido',t==='credito'&&!f1&&'la fecha de la quincena'].filter(Boolean);
+    if(falta.length&&!avisado){avisado=true;toast('Falta '+falta.join(', ')+'. Si no lo tienes, toca Guardar otra vez',true);return}
+    const ok=$('#ok');ok.disabled=true;ok.innerHTML='<span class="spin"></span>';
+    const d={plan:t,lote,rec,forma:rec?$('#forma').value:'',f1};
+    const extra=(lote?' · '+lote:'')+datosVenta(d);
     try{
-      if(paso==='apartado'){await mover(o,S.apartado,'open',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['apartado',t]);await nota(o.contactId,'APARTÓ $5,000 · '+TIPO_TXT[t]+(lote?' · '+lote:''));done('Apartado registrado')}
-      else{await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['venta-cerrada',t]);await nota(o.contactId,'VENTA CERRADA · '+TIPO_TXT[t]+(lote?' · '+lote:''));done('¡Venta registrada!')}
-    }catch(e){toast('No se guardó: '+e.message,true)}
-  }));
+      // La nota va primero: si falla la red a la mitad, el dato de la venta ya quedó escrito.
+      await nota(o.contactId,(ap?'APARTÓ $5,000 · ':'VENTA CERRADA · ')+TIPO_TXT[t]+extra);
+      if(ap){await mover(o,S.apartado,'open',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['apartado',t]);done('Apartado registrado')}
+      else{await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(o.contactId,['venta-cerrada',t]);done('¡Venta registrada!')}
+    }catch(e){toast('No se guardó: '+e.message,true);ok.disabled=false;ok.textContent='Reintentar'}
+  });
 }
 function ponerTel(o){
   sheet(`<h2>Agregar teléfono</h2><div class="sub">${esc((o.contact||{}).name||o.name)} · pídeselo por el chat y guárdalo aquí</div><label for="tt">Teléfono (10 dígitos)</label><input class="in" id="tt" inputmode="tel" autocomplete="off"><div class="row"><button class="btn" id="x">Cancelar</button><button class="btn pri" id="ok">Guardar</button></div>`);
@@ -476,8 +492,7 @@ async function confirmarVoz(txt){
         const end=new Date(new Date(slot).getTime()+2*36e5).toISOString();
         await api('/calendars/events/appointments',{method:'POST',ver:'2021-04-15',body:{calendarId:CAL,locationId:LOC,contactId:cid,startTime:slot,endTime:end,title:'Recorrido Las Palomas - '+(nom||'Cliente'),appointmentStatus:'confirmed',address:'Coppel Villa Unión',ignoreDateRange:true}});
         await mover(o,S.agendada,'open');done(nom+': recorrido '+fmtFecha(slot,{weekday:'long',day:'numeric',hour:'numeric',minute:'2-digit'}))}
-      else if(acc==='apartado'){const t=r.tipo;await mover(o,S.apartado,'open',{monetaryValue:PRECIO[t]});await addTags(cid,['apartado',t]);await nota(cid,'APARTÓ $5,000 · '+TIPO_TXT[t]+' (por voz)');done(nom+': apartado registrado')}
-      else if(acc==='ganado'){const t=r.tipo;await mover(o,S.ganado,'won',{monetaryValue:PRECIO[t]});await addTags(cid,['venta-cerrada',t]);await nota(cid,'VENTA CERRADA · '+TIPO_TXT[t]+' (por voz)');done(nom+': ¡venta registrada!')}
+      else if(acc==='apartado'||acc==='ganado')return elegirTipo(o,acc,r.tipo);
       else if(acc==='perdido')return perdido(o);
       else if(acc==='nota'){if(!r.nota)return pedirNota(o);await nota(cid,r.nota);cerrar();toast('✓ Nota guardada a '+nom)}
     }catch(e){toast('No se guardó: '+e.message,true);$('#ok').textContent='Confirmar y guardar'}
